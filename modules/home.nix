@@ -11,6 +11,9 @@
     { lib, ... }:
     {
       home.stateVersion = "25.05";
+
+      bwrap.enable = true;
+
       imports = [
         ./kitty
         ./sway
@@ -18,6 +21,7 @@
         ./rofi
         ./kanshi
         ./git
+        ./bwrap
         (import ./waybar {
           inherit config pkgs home-manager;
           bigger-bar-screens = [
