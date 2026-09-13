@@ -30,7 +30,7 @@
       # personal laptop
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIhO20Ny7vDijIuG9JmZJoYnVQpuv4TamJVY+J242KBr"
       # desktop
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILl3vqAFsr3e3ngwQke35m4SB1tkEjirafJHqvPRsKJ2"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK2AicB2VHMU4MPdHy74gOmWwHu1rjZiQ4Wu8g9kNItJ lgian@desktop"
     ];
     home = "/home/lgian";
   };
