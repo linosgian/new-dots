@@ -22,6 +22,7 @@
     ./services.nix
     ./alloy.nix
     ./containers.nix
+    ./cura.nix
   ];
 
   boot.zfs.forceImportRoot = false;

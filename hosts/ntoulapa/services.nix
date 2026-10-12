@@ -139,7 +139,30 @@ in
   config = {
     services.nginx = {
       enable = true;
-      virtualHosts = lib.mkMerge (lib.mapAttrsToList mkVhost cfg.defs);
+      virtualHosts = lib.mkMerge (
+        (lib.mapAttrsToList mkVhost cfg.defs)
+        ++ [
+          {
+            # Backed by a Unix socket (hosts/ntoulapa/cura.nix's relay
+            # container), not a TCP port, so it can't go through
+            # mkVhost/deployedSvcs.
+            "slicer" = {
+              serverName = "slicer.lgian.com";
+              forceSSL = true;
+              enableACME = false;
+              useACMEHost = "lgian.com";
+              locations."/" = {
+                proxyPass = "http://unix:/zfs/cura-sock/cura.sock:/";
+                proxyWebsockets = true;
+                recommendedProxySettings = true;
+                extraConfig = ''
+                  ${configToString defaultExtraConfig}
+                '';
+              };
+            };
+          }
+        ]
+      );
     };
     users.users.nginx.extraGroups = [ "acme" ];
     # Used by sonarr, bazarr, torrent client and jellyfin.
