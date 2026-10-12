@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"cintaye/middleware"
@@ -56,10 +57,24 @@ type instructionRequest struct {
 }
 
 func (h *RecipeHandler) List(w http.ResponseWriter, r *http.Request) {
-	user := middleware.UserFromCtx(r.Context())
-
 	query := r.URL.Query().Get("q")
 	tag := r.URL.Query().Get("tag")
+	householdIDs, err := parseIDs(r.URL.Query()["household_id"])
+	if err != nil {
+		jsonError(w, "invalid household_id", http.StatusBadRequest)
+		return
+	}
+
+	args := []any{query, query, tag, tag}
+	householdFilter := "1 = 1"
+	if len(householdIDs) > 0 {
+		placeholders := make([]string, len(householdIDs))
+		for i, id := range householdIDs {
+			placeholders[i] = "?"
+			args = append(args, id)
+		}
+		householdFilter = "r.household_id IN (" + strings.Join(placeholders, ", ") + ")"
+	}
 
 	rows, err := h.db.QueryContext(r.Context(), `
 		SELECT r.id, r.household_id, hh.name, r.title, r.description,
@@ -67,22 +82,14 @@ func (h *RecipeHandler) List(w http.ResponseWriter, r *http.Request) {
 		       r.servings, r.image_path, r.source_url, r.created_by, r.created_at, r.updated_at
 		FROM recipes r
 		JOIN households hh ON hh.id = r.household_id
-		WHERE (
-			r.household_id = (
-				SELECT household_id FROM household_members WHERE user_id = ? ORDER BY ROWID LIMIT 1
-			)
-			OR ? = 1
-		)
-		AND (? = '' OR r.title LIKE '%' || ? || '%')
+		WHERE (? = '' OR r.title LIKE '%' || ? || '%')
 		AND (? = '' OR r.id IN (
 			SELECT rt.recipe_id FROM recipe_tags rt
 			JOIN tags t ON t.id = rt.tag_id WHERE t.name = ?
 		))
+		AND `+householdFilter+`
 		ORDER BY r.updated_at DESC
-	`, user.ID,
-		boolToInt(user.ShowOtherHouseholds),
-		query, query,
-		tag, tag,
+	`, args...,
 	)
 	if err != nil {
 		jsonError(w, "internal error", http.StatusInternalServerError)
@@ -118,7 +125,6 @@ func (h *RecipeHandler) List(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *RecipeHandler) Get(w http.ResponseWriter, r *http.Request) {
-	user := middleware.UserFromCtx(r.Context())
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil {
 		jsonError(w, "invalid id", http.StatusBadRequest)
@@ -133,7 +139,7 @@ func (h *RecipeHandler) Get(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	recipe, err := h.loadRecipe(r, id, user, scale)
+	recipe, err := h.loadRecipe(r, id, scale)
 	if err == sql.ErrNoRows {
 		jsonError(w, "not found", http.StatusNotFound)
 		return
@@ -184,7 +190,7 @@ func (h *RecipeHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	recipe, err := h.loadRecipe(r, recipeID, user, 1.0)
+	recipe, err := h.loadRecipe(r, recipeID, 1.0)
 	if err != nil {
 		jsonError(w, "internal error", http.StatusInternalServerError)
 		return
@@ -259,7 +265,7 @@ func (h *RecipeHandler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	recipe, err := h.loadRecipe(r, id, user, 1.0)
+	recipe, err := h.loadRecipe(r, id, 1.0)
 	if err != nil {
 		jsonError(w, "internal error", http.StatusInternalServerError)
 		return
@@ -301,21 +307,19 @@ func (h *RecipeHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
 // --- helpers ---
 
-func (h *RecipeHandler) loadRecipe(r *http.Request, id int64, user *models.User, scale float64) (models.Recipe, error) {
+func (h *RecipeHandler) loadRecipe(r *http.Request, id int64, scale float64) (models.Recipe, error) {
 	var recipe models.Recipe
 	var imagePath, sourceURL, description sql.NullString
 	err := h.db.QueryRowContext(r.Context(), `
-		SELECT r.id, r.household_id, r.title, r.description,
+		SELECT r.id, r.household_id, hh.name, r.title, r.description,
 		       r.prep_time_minutes, r.cook_time_minutes, r.total_time_minutes,
 		       r.servings, r.image_path, r.source_url, r.created_by, r.created_at, r.updated_at
 		FROM recipes r
-		WHERE r.id = ? AND (
-			r.household_id IN (SELECT household_id FROM household_members WHERE user_id = ?)
-			OR ? = 1
-		)
-	`, id, user.ID, boolToInt(user.ShowOtherHouseholds),
+		JOIN households hh ON hh.id = r.household_id
+		WHERE r.id = ?
+	`, id,
 	).Scan(
-		&recipe.ID, &recipe.HouseholdID, &recipe.Title, &description,
+		&recipe.ID, &recipe.HouseholdID, &recipe.HouseholdName, &recipe.Title, &description,
 		&recipe.PrepTimeMinutes, &recipe.CookTimeMinutes, &recipe.TotalTimeMinutes,
 		&recipe.Servings, &imagePath, &sourceURL,
 		&recipe.CreatedBy, &recipe.CreatedAt, &recipe.UpdatedAt,

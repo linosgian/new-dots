@@ -10,10 +10,7 @@ export const authApi = {
 
   logout: () => api.post<{ ok: string }>('/api/auth/logout'),
 
-  me: () => api.get<User>('/api/auth/me'),
-
-  updateMe: (data: Partial<Pick<User, 'show_other_households'>>) =>
-    api.patch<User>('/api/users/me', data),
+  me: () => api.get<User | null>('/api/auth/me'),
 
   listUsers: () => api.get<User[]>('/api/users'),
 

@@ -2,7 +2,6 @@ export interface User {
   id: number
   username: string
   is_admin: boolean
-  show_other_households: boolean
   created_at: string
 }
 
@@ -11,6 +10,7 @@ export interface Household {
   name: string
   owner_id: number
   created_at: string
+  recipe_count?: number
 }
 
 export interface Ingredient {

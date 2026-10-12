@@ -2,6 +2,8 @@ import { api } from './client'
 import type { Household, User } from '../types'
 
 export const householdsApi = {
+  list: () => api.get<Household[]>('/api/households'),
+
   mine: () => api.get<Household[]>('/api/households/mine'),
 
   create: (name: string) => api.post<Household>('/api/households', { name }),

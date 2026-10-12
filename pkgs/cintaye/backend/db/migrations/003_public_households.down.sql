@@ -1,0 +1,1 @@
+ALTER TABLE users ADD COLUMN show_other_households INTEGER NOT NULL DEFAULT 0;

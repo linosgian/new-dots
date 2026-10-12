@@ -21,15 +21,13 @@ func NewCommentHandler(db *sql.DB) *CommentHandler {
 }
 
 func (h *CommentHandler) List(w http.ResponseWriter, r *http.Request) {
-	user := middleware.UserFromCtx(r.Context())
 	recipeID, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil {
 		jsonError(w, "invalid id", http.StatusBadRequest)
 		return
 	}
 
-	// Verify recipe is accessible
-	if !h.recipeAccessible(r, recipeID, user) {
+	if !h.recipeExists(r, recipeID) {
 		jsonError(w, "not found", http.StatusNotFound)
 		return
 	}
@@ -67,7 +65,7 @@ func (h *CommentHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !h.recipeAccessible(r, recipeID, user) {
+	if !h.recipeExists(r, recipeID) {
 		jsonError(w, "not found", http.StatusNotFound)
 		return
 	}
@@ -128,13 +126,11 @@ func (h *CommentHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	jsonOK(w, map[string]string{"ok": "true"})
 }
 
-func (h *CommentHandler) recipeAccessible(r *http.Request, recipeID int64, user *models.User) bool {
+func (h *CommentHandler) recipeExists(r *http.Request, recipeID int64) bool {
 	var count int
-	h.db.QueryRowContext(r.Context(), `
-		SELECT COUNT(*) FROM recipes r
-		JOIN household_members hm ON hm.household_id = r.household_id
-		WHERE r.id = ? AND (hm.user_id = ? OR ? = 1)
-	`, recipeID, user.ID, boolToInt(user.ShowOtherHouseholds)).Scan(&count)
+	h.db.QueryRowContext(r.Context(),
+		"SELECT COUNT(*) FROM recipes WHERE id = ?", recipeID,
+	).Scan(&count)
 	return count > 0
 }
 
@@ -147,16 +143,11 @@ func NewTagHandler(db *sql.DB) *TagHandler {
 }
 
 func (h *TagHandler) List(w http.ResponseWriter, r *http.Request) {
-	user := middleware.UserFromCtx(r.Context())
-
 	rows, err := h.db.QueryContext(r.Context(), `
 		SELECT DISTINCT t.name FROM tags t
 		JOIN recipe_tags rt ON rt.tag_id = t.id
-		JOIN recipes rec ON rec.id = rt.recipe_id
-		JOIN household_members hm ON hm.household_id = rec.household_id
-		WHERE hm.user_id = ?
 		ORDER BY t.name
-	`, user.ID)
+	`)
 	if err != nil {
 		jsonError(w, "internal error", http.StatusInternalServerError)
 		return

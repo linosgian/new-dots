@@ -69,11 +69,6 @@ export default function HouseholdSettings() {
     },
   })
 
-  const toggleOtherHouseholds = useMutation({
-    mutationFn: (val: boolean) => authApi.updateMe({ show_other_households: val }),
-    onSuccess: updated => qc.setQueryData(['me'], updated),
-  })
-
   const deleteHousehold = useMutation({
     mutationFn: (id: number) => householdsApi.delete(id),
     onSuccess: () => {
@@ -303,23 +298,6 @@ export default function HouseholdSettings() {
           </div>
         </div>
       )}
-
-      <div className={styles.card}>
-        <h2 className={styles.cardTitle}>Preferences</h2>
-        <label className={styles.toggle}>
-          <input
-            type="checkbox"
-            checked={user.show_other_households}
-            onChange={e => toggleOtherHouseholds.mutate(e.target.checked)}
-          />
-          <span>
-            Show recipes from other households
-            <span className={styles.toggleHint}>
-              Recipes from all households appear in your list (read-only).
-            </span>
-          </span>
-        </label>
-      </div>
     </div>
   )
 }

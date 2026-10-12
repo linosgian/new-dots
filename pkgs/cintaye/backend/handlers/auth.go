@@ -151,11 +151,11 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 	var user models.User
 	var hash string
-	var showOther, isAdmin int
+	var isAdmin int
 	err := h.db.QueryRowContext(r.Context(),
-		"SELECT id, username, password_hash, show_other_households, is_admin FROM users WHERE username = ?",
+		"SELECT id, username, password_hash, is_admin FROM users WHERE username = ?",
 		req.Username,
-	).Scan(&user.ID, &user.Username, &hash, &showOther, &isAdmin)
+	).Scan(&user.ID, &user.Username, &hash, &isAdmin)
 	if err != nil {
 		jsonError(w, "invalid credentials", http.StatusUnauthorized)
 		return
@@ -166,7 +166,6 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user.ShowOtherHouseholds = showOther == 1
 	user.IsAdmin = isAdmin == 1
 
 	sessionID, err := newSessionID()
@@ -200,31 +199,6 @@ func (h *AuthHandler) Me(w http.ResponseWriter, r *http.Request) {
 	jsonOK(w, user)
 }
 
-func (h *AuthHandler) UpdateMe(w http.ResponseWriter, r *http.Request) {
-	user := middleware.UserFromCtx(r.Context())
-	var req struct {
-		ShowOtherHouseholds *bool `json:"show_other_households"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		jsonError(w, "invalid request", http.StatusBadRequest)
-		return
-	}
-	if req.ShowOtherHouseholds != nil {
-		val := 0
-		if *req.ShowOtherHouseholds {
-			val = 1
-		}
-		if _, err := h.db.ExecContext(r.Context(),
-			"UPDATE users SET show_other_households = ? WHERE id = ?", val, user.ID,
-		); err != nil {
-			jsonError(w, "internal error", http.StatusInternalServerError)
-			return
-		}
-		user.ShowOtherHouseholds = *req.ShowOtherHouseholds
-	}
-	jsonOK(w, user)
-}
-
 func (h *AuthHandler) ListUsers(w http.ResponseWriter, r *http.Request) {
 	user := middleware.UserFromCtx(r.Context())
 	if !user.IsAdmin {
@@ -233,7 +207,7 @@ func (h *AuthHandler) ListUsers(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rows, err := h.db.QueryContext(r.Context(),
-		"SELECT id, username, is_admin, show_other_households, created_at FROM users ORDER BY id",
+		"SELECT id, username, is_admin, created_at FROM users ORDER BY id",
 	)
 	if err != nil {
 		jsonError(w, "internal error", http.StatusInternalServerError)
@@ -244,13 +218,12 @@ func (h *AuthHandler) ListUsers(w http.ResponseWriter, r *http.Request) {
 	users := []models.User{}
 	for rows.Next() {
 		var u models.User
-		var isAdmin, showOther int
-		if err := rows.Scan(&u.ID, &u.Username, &isAdmin, &showOther, &u.CreatedAt); err != nil {
+		var isAdmin int
+		if err := rows.Scan(&u.ID, &u.Username, &isAdmin, &u.CreatedAt); err != nil {
 			jsonError(w, "internal error", http.StatusInternalServerError)
 			return
 		}
 		u.IsAdmin = isAdmin == 1
-		u.ShowOtherHouseholds = showOther == 1
 		users = append(users, u)
 	}
 	jsonOK(w, users)

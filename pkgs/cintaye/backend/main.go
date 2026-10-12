@@ -46,18 +46,23 @@ func main() {
 	r.Handle("/images/*", http.StripPrefix("/images/", http.FileServer(http.Dir(imagesDir))))
 
 	r.Route("/api", func(r chi.Router) {
-		// Public (no auth required)
+		// Public (no auth required) — browsing/searching recipes never
+		// requires a login, only creating/editing/importing/commenting does.
 		r.Post("/auth/register", auth.Register)
 		r.Post("/auth/login", auth.Login)
+		r.Get("/auth/me", auth.Me)
 		r.Get("/invites/{code}", household.InviteInfo)
+		r.Get("/households", household.List)
+		r.Get("/recipes", recipe.List)
+		r.Get("/recipes/{id}", recipe.Get)
+		r.Get("/recipes/{id}/comments", comment.List)
+		r.Get("/tags", tag.List)
 
 		// Authenticated routes
 		r.Group(func(r chi.Router) {
 			r.Use(mw.RequireAuth)
 
 			r.Post("/auth/logout", auth.Logout)
-			r.Get("/auth/me", auth.Me)
-			r.Patch("/users/me", auth.UpdateMe)
 
 			r.Post("/households", household.Create)
 			r.Get("/households/mine", household.Mine)
@@ -70,19 +75,14 @@ func main() {
 			r.Get("/users", auth.ListUsers)
 			r.Delete("/users/{id}", auth.DeleteUser)
 
-			r.Get("/recipes", recipe.List)
 			r.Post("/recipes", recipe.Create)
 			r.Post("/recipes/import", importer.Import)
-			r.Get("/recipes/{id}", recipe.Get)
 			r.Put("/recipes/{id}", recipe.Update)
 			r.Delete("/recipes/{id}", recipe.Delete)
 			r.Post("/recipes/{id}/image", image.Upload)
 
-			r.Get("/recipes/{id}/comments", comment.List)
 			r.Post("/recipes/{id}/comments", comment.Create)
 			r.Delete("/comments/{commentId}", comment.Delete)
-
-			r.Get("/tags", tag.List)
 		})
 	})
 

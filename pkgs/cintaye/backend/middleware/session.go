@@ -23,19 +23,18 @@ func Session(db *sql.DB) func(http.Handler) http.Handler {
 			}
 
 			var user models.User
-			var showOther, isAdmin int
+			var isAdmin int
 			err = db.QueryRowContext(r.Context(), `
-				SELECT u.id, u.username, u.show_other_households, u.is_admin
+				SELECT u.id, u.username, u.is_admin
 				FROM sessions s
 				JOIN users u ON u.id = s.user_id
 				WHERE s.id = ? AND s.expires_at > ?
-			`, cookie.Value, time.Now()).Scan(&user.ID, &user.Username, &showOther, &isAdmin)
+			`, cookie.Value, time.Now()).Scan(&user.ID, &user.Username, &isAdmin)
 			if err != nil {
 				next.ServeHTTP(w, r)
 				return
 			}
 
-			user.ShowOtherHouseholds = showOther == 1
 			user.IsAdmin = isAdmin == 1
 
 			// Refresh session TTL

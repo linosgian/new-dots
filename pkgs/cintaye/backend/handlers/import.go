@@ -161,7 +161,7 @@ func (h *ImportHandler) saveRecipe(r *http.Request, parsed *jsonld.Recipe, user 
 	}
 
 	rh := &RecipeHandler{db: h.db}
-	return rh.loadRecipe(r, recipeID, user, 1.0)
+	return rh.loadRecipe(r, recipeID, 1.0)
 }
 
 func downloadImage(imageURL string, recipeID int64, dir string) (string, error) {

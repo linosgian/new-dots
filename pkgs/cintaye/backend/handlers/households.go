@@ -56,6 +56,34 @@ func (h *HouseholdHandler) Create(w http.ResponseWriter, r *http.Request) {
 	jsonOK(w, models.Household{ID: id, Name: req.Name, OwnerID: user.ID})
 }
 
+// List is public — it powers the household filter sidebar for anonymous
+// and logged-in visitors alike.
+func (h *HouseholdHandler) List(w http.ResponseWriter, r *http.Request) {
+	rows, err := h.db.QueryContext(r.Context(), `
+		SELECT hh.id, hh.name, hh.owner_id, hh.created_at, COUNT(r.id)
+		FROM households hh
+		LEFT JOIN recipes r ON r.household_id = hh.id
+		GROUP BY hh.id
+		ORDER BY hh.name
+	`)
+	if err != nil {
+		jsonError(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	defer rows.Close()
+
+	households := []models.Household{}
+	for rows.Next() {
+		var hh models.Household
+		if err := rows.Scan(&hh.ID, &hh.Name, &hh.OwnerID, &hh.CreatedAt, &hh.RecipeCount); err != nil {
+			jsonError(w, "internal error", http.StatusInternalServerError)
+			return
+		}
+		households = append(households, hh)
+	}
+	jsonOK(w, households)
+}
+
 func (h *HouseholdHandler) Mine(w http.ResponseWriter, r *http.Request) {
 	user := middleware.UserFromCtx(r.Context())
 

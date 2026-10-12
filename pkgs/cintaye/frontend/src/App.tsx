@@ -10,38 +10,59 @@ import ImportRecipe from './pages/ImportRecipe'
 import HouseholdSettings from './pages/HouseholdSettings'
 import Nav from './components/Nav'
 
-function AuthGuard() {
+// Browsing/searching recipes never requires a login — only Layout's Nav and
+// the two public pages below depend on the user's identity, and only to
+// personalize (e.g. show/hide "New recipe"). RequireAuth is the boundary
+// for pages that actually mutate data.
+function Layout() {
   const { data: user, isLoading } = useQuery({
     queryKey: ['me'],
     queryFn: authApi.me,
     retry: false,
   })
 
-  if (isLoading) return <div style={{ padding: '2rem' }}>Loading…</div>
-  if (!user) return <Navigate to="/login" replace />
-
   return (
     <>
-      <Nav user={user} />
-      <main style={{ maxWidth: 900, margin: '0 auto', padding: '1.5rem 1rem' }}>
-        <Outlet context={user} />
+      <Nav user={user ?? null} />
+      <main style={{ maxWidth: 1320, margin: '0 auto', padding: '1.5rem 1rem' }}>
+        {isLoading ? <p>Loading…</p> : <Outlet context={user ?? null} />}
       </main>
     </>
   )
+}
+
+function RequireAuth() {
+  // Same query key as Layout's — react-query dedups this against the cache
+  // instead of firing a second request.
+  const { data: user, isLoading } = useQuery({
+    queryKey: ['me'],
+    queryFn: authApi.me,
+    retry: false,
+  })
+
+  if (isLoading) return <p>Loading…</p>
+  if (!user) return <Navigate to="/login" replace />
+
+  return <Outlet context={user} />
 }
 
 const router = createBrowserRouter([
   { path: '/login', element: <Login /> },
   { path: '/register', element: <Register /> },
   {
-    element: <AuthGuard />,
+    element: <Layout />,
     children: [
       { path: '/', element: <RecipeList /> },
-      { path: '/recipes/new', element: <RecipeEdit /> },
-      { path: '/recipes/import', element: <ImportRecipe /> },
       { path: '/recipes/:id', element: <RecipeDetail /> },
-      { path: '/recipes/:id/edit', element: <RecipeEdit /> },
-      { path: '/household', element: <HouseholdSettings /> },
+      {
+        element: <RequireAuth />,
+        children: [
+          { path: '/recipes/new', element: <RecipeEdit /> },
+          { path: '/recipes/import', element: <ImportRecipe /> },
+          { path: '/recipes/:id/edit', element: <RecipeEdit /> },
+          { path: '/household', element: <HouseholdSettings /> },
+        ],
+      },
     ],
   },
 ])

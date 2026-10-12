@@ -2,10 +2,11 @@ import { api } from './client'
 import type { Recipe, RecipeRequest } from '../types'
 
 export const recipesApi = {
-  list: (params?: { q?: string; tag?: string }) => {
+  list: (params?: { q?: string; tag?: string; household_ids?: number[] }) => {
     const qs = new URLSearchParams()
     if (params?.q) qs.set('q', params.q)
     if (params?.tag) qs.set('tag', params.tag)
+    for (const id of params?.household_ids ?? []) qs.append('household_id', String(id))
     const query = qs.toString()
     return api.get<Recipe[]>(`/api/recipes${query ? `?${query}` : ''}`)
   },

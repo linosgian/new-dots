@@ -6,6 +6,7 @@ import { commentsApi } from '../api/comments'
 import ScaleControl from '../components/ScaleControl'
 import Avatar from '../components/Avatar'
 import Markdown from '../components/Markdown'
+import HouseholdBadge from '../components/HouseholdBadge'
 import type { User } from '../types'
 import styles from './RecipeDetail.module.css'
 
@@ -42,7 +43,7 @@ function formatTime(minutes: number) {
 
 export default function RecipeDetail() {
   const { id } = useParams<{ id: string }>()
-  const user = useOutletContext<User>()
+  const user = useOutletContext<User | null>()
   const navigate = useNavigate()
   const qc = useQueryClient()
   const recipeId = Number(id)
@@ -90,7 +91,7 @@ export default function RecipeDetail() {
   if (isLoading) return <p>Loading…</p>
   if (error || !recipe) return <p>Recipe not found.</p>
 
-  const isOwner = recipe.created_by === user.id
+  const isOwner = user != null && recipe.created_by === user.id
   const ingredientSections = recipe.sections?.filter(s => s.kind === 'ingredients') ?? []
   const instructionSections = recipe.sections?.filter(s => s.kind === 'instructions') ?? []
 
@@ -102,6 +103,9 @@ export default function RecipeDetail() {
 
       <div className={styles.header}>
         <div>
+          {recipe.household_name && (
+            <HouseholdBadge id={recipe.household_id} name={recipe.household_name} size="md" />
+          )}
           <h1 className={styles.title}>{recipe.title}</h1>
           {recipe.source_url && (
             <a href={recipe.source_url} target="_blank" rel="noopener noreferrer" className={styles.source}>
@@ -206,7 +210,7 @@ export default function RecipeDetail() {
               <span className={styles.commentDate}>
                 {new Date(c.created_at).toLocaleDateString('en-GB')}
               </span>
-              {c.user_id === user.id && (
+              {user && c.user_id === user.id && (
                 <button
                   className={styles.deleteComment}
                   onClick={() => deleteComment.mutate(c.id)}
@@ -218,22 +222,28 @@ export default function RecipeDetail() {
             <Markdown className={styles.commentBody}>{c.body}</Markdown>
           </div>
         ))}
-        <form onSubmit={submitComment} className={styles.commentForm}>
-          <textarea
-            className={styles.commentInput}
-            value={commentBody}
-            onChange={e => setCommentBody(e.target.value)}
-            placeholder="Add a comment…"
-            rows={3}
-          />
-          <button
-            type="submit"
-            className={styles.btnPrimary}
-            disabled={addComment.isPending || !commentBody.trim()}
-          >
-            Post
-          </button>
-        </form>
+        {user ? (
+          <form onSubmit={submitComment} className={styles.commentForm}>
+            <textarea
+              className={styles.commentInput}
+              value={commentBody}
+              onChange={e => setCommentBody(e.target.value)}
+              placeholder="Add a comment…"
+              rows={3}
+            />
+            <button
+              type="submit"
+              className={styles.btnPrimary}
+              disabled={addComment.isPending || !commentBody.trim()}
+            >
+              Post
+            </button>
+          </form>
+        ) : (
+          <p className={styles.empty}>
+            <Link to="/login">Sign in</Link> to leave a comment.
+          </p>
+        )}
       </div>
     </div>
   )

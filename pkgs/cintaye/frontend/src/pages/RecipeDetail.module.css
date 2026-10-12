@@ -25,6 +25,10 @@
   line-height: 1.2;
 }
 
+.header > div > *:first-child {
+  margin-bottom: 0.375rem;
+}
+
 .source {
   font-size: 0.875rem;
   color: var(--color-primary);

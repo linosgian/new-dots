@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import HouseholdBadge from './HouseholdBadge'
 import type { Recipe } from '../types'
 import styles from './RecipeCard.module.css'
 
@@ -17,6 +18,9 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
         <div className={styles.imagePlaceholder} />
       )}
       <div className={styles.body}>
+        {recipe.household_name && (
+          <HouseholdBadge id={recipe.household_id} name={recipe.household_name} />
+        )}
         <h3 className={styles.title}>{recipe.title}</h3>
         {recipe.description && (
           <p className={styles.desc}>{recipe.description}</p>

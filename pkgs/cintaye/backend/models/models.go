@@ -3,18 +3,18 @@ package models
 import "time"
 
 type User struct {
-	ID                  int64     `json:"id"`
-	Username            string    `json:"username"`
-	IsAdmin             bool      `json:"is_admin"`
-	ShowOtherHouseholds bool      `json:"show_other_households"`
-	CreatedAt           time.Time `json:"created_at"`
+	ID        int64     `json:"id"`
+	Username  string    `json:"username"`
+	IsAdmin   bool      `json:"is_admin"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 type Household struct {
-	ID        int64     `json:"id"`
-	Name      string    `json:"name"`
-	OwnerID   int64     `json:"owner_id"`
-	CreatedAt time.Time `json:"created_at"`
+	ID          int64     `json:"id"`
+	Name        string    `json:"name"`
+	OwnerID     int64     `json:"owner_id"`
+	CreatedAt   time.Time `json:"created_at"`
+	RecipeCount int       `json:"recipe_count,omitempty"`
 }
 
 type HouseholdMember struct {
