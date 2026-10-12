@@ -24,6 +24,11 @@ in
     blog
   ];
 
+  services.journald.extraConfig = ''
+    SystemMaxUse=500M
+    MaxRetentionSec=1month
+  '';
+
   networking.hostName = "okeanos";
 
   networking.firewall.allowedTCPPorts = [
