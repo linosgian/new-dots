@@ -24,4 +24,17 @@ in
       rpc-whitelist-enabled = false;
     };
   };
+
+  # Observed peak RSS is ~400M; MemoryMax gives it room to spike well past
+  # that while still containing a runaway to this cgroup (a contained kill,
+  # same approach as cura.nix) instead of risking a host-wide OOM. Restart
+  # +OOMScoreAdjust mean a kill (contained or not) is a few-second blip
+  # instead of sonarr/radarr stuck polling a dead daemon indefinitely.
+  systemd.services.transmission.serviceConfig = {
+    Restart = "on-failure";
+    RestartSec = "5s";
+    OOMScoreAdjust = -500;
+    MemoryHigh = "1536M";
+    MemoryMax = "3G";
+  };
 }

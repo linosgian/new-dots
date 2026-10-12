@@ -26,8 +26,8 @@
 
   boot.zfs.forceImportRoot = false;
   # Default arc_max is ~all RAM minus 1G; on 31G total with jellyfin/immich/
-  # sonarr/radarr/deluge/transmission all resident, that starved everything
-  # else into swap. Cap it so the rest of the box has headroom.
+  # sonarr/radarr/transmission all resident, that starved everything else
+  # into swap. Cap it so the rest of the box has headroom.
   # zfs_arc_sys_free keeps that headroom actually free rather than relying on
   # ARC to shrink fast enough during a burst (e.g. transmission writing at
   # high speed) - without it, allocation spikes can outrun ARC reclaim and
@@ -69,8 +69,6 @@
     };
     secrets.keycloak_db_password = { };
     secrets.ntfy_user_password = { };
-    secrets.deluge_admin_password = { };
-    secrets.deluge_user_password = { };
     secrets.mqtt_homeassistant_password = { };
     secrets.mqtt_zigbee_password = { };
     secrets.audiobookshelf_nostos_api_token = {
@@ -87,10 +85,6 @@
   '';
   sops.templates."keycloak_db_password".content = ''
     ${config.sops.placeholder.keycloak_db_password}
-  '';
-  sops.templates."deluge_auth_file".content = ''
-    admin:${config.sops.placeholder.deluge_admin_password}:10
-    localclient:${config.sops.placeholder.deluge_user_password}:10
   '';
   sops.templates."restic_envs".content = ''
     B2_ACCOUNT_ID="${config.sops.placeholder.backblaze_acc_id}"

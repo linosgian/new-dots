@@ -87,10 +87,6 @@ in
         port = 9011;
         host = "notifs";
       };
-      deluge = {
-        port = 9013;
-        host = "torrents2";
-      };
       jellyfin = {
         port = 8096;
         host = "jellyfin";
@@ -138,7 +134,6 @@ in
     ../../modules/services/ntfy-sh.nix
     ../../modules/services/jellyfin.nix
     ../../modules/services/immich.nix
-    ../../modules/services/deluge.nix
     ../../modules/services/indexer.nix
   ];
   config = {
