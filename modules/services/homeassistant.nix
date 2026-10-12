@@ -19,6 +19,7 @@ in
       "tasmota"
       "mobile_app"
       "github"
+      "esphome"
     ];
 
     extraPackages =

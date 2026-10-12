@@ -11,12 +11,52 @@ in
           rules = [
             {
               alert = "WaterLeakDetected";
-              expr = ''mqtt_water_leak{topic="zigbee2mqtt_neroxitis"} == 1'';
+              expr = "mqtt_water_leak == 1";
               for = "0m";
               labels.severity = "critical";
               annotations = {
                 summary = "Water leak detected at {{ $labels.topic }}";
                 description = "Water leak detected by sensor '{{ $labels.topic }}'. Immediate attention required.";
+              };
+            }
+            {
+              alert = "SonoffSensorLowBattery";
+              expr = "mqtt_battery_low == 1";
+              for = "10m";
+              labels.severity = "warning";
+              annotations = {
+                summary = "Low battery on {{ $labels.topic }}";
+                description = "Sonoff sensor '{{ $labels.topic }}' reports low battery and needs a replacement soon.";
+              };
+            }
+            {
+              alert = "FridgeTooWarm";
+              expr = ''mqtt_temperature{topic="zigbee2mqtt_fridge"} > 8'';
+              for = "15m";
+              labels.severity = "warning";
+              annotations = {
+                summary = "Fridge temperature too high";
+                description = "Fridge sensor '{{ $labels.topic }}' has read {{ $value }}°C for over 15 minutes (should be ≤ 8°C).";
+              };
+            }
+            {
+              alert = "MoldRiskHumidity";
+              expr = "count_over_time((avg_over_time(mqtt_humidity[1d]) > 65)[7d:1d]) >= 5";
+              for = "0m";
+              labels.severity = "warning";
+              annotations = {
+                summary = "Sustained high humidity at {{ $labels.topic }}";
+                description = "Sensor '{{ $labels.topic }}' had a daily average humidity above 65% on at least 5 of the last 7 days. Mold risk — consider ventilating or dehumidifying.";
+              };
+            }
+            {
+              alert = "ToasterOnTooLong";
+              expr = ''mqtt_state{topic="zigbee2mqtt_tostiera"} == 1'';
+              for = "5m";
+              labels.severity = "warning";
+              annotations = {
+                summary = "Tostiera has been on for over 5 minutes";
+                description = "The toaster (tostiera) plug has reported ON for more than 5 minutes. Check it hasn't been left on.";
               };
             }
           ];

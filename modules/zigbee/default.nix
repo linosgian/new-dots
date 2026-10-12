@@ -72,8 +72,9 @@
     mqttAddress = "localhost";
     port = 9992;
 
-    # Topic path to subscribe to
-    mqttTopic = "zigbee2mqtt/+";
+    # Topic path to subscribe to (comma-separated - the exporter splits and
+    # subscribes to each individually)
+    mqttTopic = "zigbee2mqtt/+,tele/+/SENSOR";
 
     # Optional: ignore topics (like bridge or config messages)
     mqttIgnoredTopics = [

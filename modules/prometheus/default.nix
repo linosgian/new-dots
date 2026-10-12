@@ -29,24 +29,6 @@
           }
         ];
       }
-      {
-        job_name = "smartplugz";
-        scrape_interval = "5s";
-        static_configs = [
-          {
-            targets = [
-              "sp-washer.lan"
-              "sp-ntoulapa.lan"
-              "sp-aircnd-bedroom.lan"
-              "sp-aircnd-pcroom.lan"
-              "sp-fridge.lan"
-              "sp-heater.lan"
-              "sp-dishwasher.lan"
-              "sp-linos-desktop.lan"
-            ];
-          }
-        ];
-      }
     ];
 
     rules = import ./rules.nix { inherit pkgs; };
