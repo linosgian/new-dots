@@ -171,6 +171,16 @@
     };
   };
 
+  systemd.services."wg-quick-wg0" = {
+    after = [
+      "network-online.target"
+      "nss-lookup.target"
+    ];
+    wants = [
+      "network-online.target"
+      "nss-lookup.target"
+    ];
+  };
   services.dnsmasq = {
     enable = true;
     settings = {

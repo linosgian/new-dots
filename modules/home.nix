@@ -41,8 +41,44 @@
         fzf
         ripgrep
         evince
+        eog
         tmux
       ];
+
+      xdg.mimeApps = {
+        enable = true;
+        defaultApplications = {
+          "image/avif" = "org.gnome.eog.desktop";
+          "image/bmp" = "org.gnome.eog.desktop";
+          "image/gif" = "org.gnome.eog.desktop";
+          "image/heic" = "org.gnome.eog.desktop";
+          "image/jpeg" = "org.gnome.eog.desktop";
+          "image/jpg" = "org.gnome.eog.desktop";
+          "image/jxl" = "org.gnome.eog.desktop";
+          "image/pjpeg" = "org.gnome.eog.desktop";
+          "image/png" = "org.gnome.eog.desktop";
+          "image/tiff" = "org.gnome.eog.desktop";
+          "image/webp" = "org.gnome.eog.desktop";
+          "image/x-bmp" = "org.gnome.eog.desktop";
+          "image/x-gray" = "org.gnome.eog.desktop";
+          "image/x-icb" = "org.gnome.eog.desktop";
+          "image/x-ico" = "org.gnome.eog.desktop";
+          "image/x-png" = "org.gnome.eog.desktop";
+          "image/x-portable-anymap" = "org.gnome.eog.desktop";
+          "image/x-portable-bitmap" = "org.gnome.eog.desktop";
+          "image/x-portable-graymap" = "org.gnome.eog.desktop";
+          "image/x-portable-pixmap" = "org.gnome.eog.desktop";
+          "image/x-xbitmap" = "org.gnome.eog.desktop";
+          "image/x-xpixmap" = "org.gnome.eog.desktop";
+          "image/x-pcx" = "org.gnome.eog.desktop";
+          "image/svg+xml" = "org.gnome.eog.desktop";
+          "image/svg+xml-compressed" = "org.gnome.eog.desktop";
+          "image/vnd.wap.wbmp" = "org.gnome.eog.desktop";
+          "image/x-icns" = "org.gnome.eog.desktop";
+          "x-scheme-handler/slack" = "slack.desktop";
+          "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
+        };
+      };
 
       services.easyeffects.enable = true;
       services.ssh-agent = {
