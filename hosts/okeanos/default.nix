@@ -75,7 +75,13 @@ in
   services.tailscale = {
     enable = true;
     package = unstablePkgs.tailscale;
+    extraUpFlags = [ "--accept-dns=false" ];
+    extraSetFlags = [ "--advertise-exit-node" ];
   };
+
+  boot.kernel.sysctl."net.ipv4.conf.all.forwarding" = true;
+  boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = true;
+  networking.firewall.allowedUDPPorts = [ 41641 ];
 
   system.stateVersion = "25.05";
 }
