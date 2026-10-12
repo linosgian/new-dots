@@ -17,12 +17,6 @@
     age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
   };
 
-  services.tailscale = {
-    enable = true;
-    extraUpFlags = [ "--accept-dns=false" ];
-  };
-  boot.kernel.sysctl."net.ipv4.conf.all.forwarding" = true;
-  boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = true;
   networking.firewall.allowedTCPPorts = [
     22
     80
