@@ -71,6 +71,9 @@
     secrets.ntfy_user_password = { };
     secrets.mqtt_homeassistant_password = { };
     secrets.mqtt_zigbee_password = { };
+    secrets.grafana_mcp_token = {
+      owner = "lgian";
+    };
     secrets.audiobookshelf_nostos_api_token = {
       owner = "nostos";
     };
@@ -119,6 +122,14 @@
 
   environment.systemPackages = with pkgs; [
     restic
+    mcp-grafana
+    (pkgs.writeShellScriptBin "mcp-grafana-wrapped" ''
+      export GRAFANA_URL="http://127.0.0.1:${toString config.services.deployedSvcs.defs.grafana.port}"
+      # mcp-grafana's _FILE variant doesn't trim the trailing newline sops-nix
+      # writes to secret files, which breaks the Bearer header; $() does.
+      export GRAFANA_SERVICE_ACCOUNT_TOKEN="$(cat ${config.sops.secrets.grafana_mcp_token.path})"
+      exec ${pkgs.mcp-grafana}/bin/mcp-grafana "$@"
+    '')
   ];
 
   sops.templates."ddns-config".content = ''

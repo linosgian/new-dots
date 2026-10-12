@@ -76,6 +76,7 @@
     k9s
     kubectl
     kubectx
+    mcp-grafana
     slack
     simple-scan
     darktable
