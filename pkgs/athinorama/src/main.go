@@ -10,6 +10,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -57,6 +58,7 @@ type Movie struct {
 	Title         string      `json:"title"`
 	OriginalTitle string      `json:"original_title,omitempty"`
 	GreekTitle    string      `json:"greek_title,omitempty"`
+	Slug          string      `json:"slug"`
 	Director      string      `json:"director,omitempty"`
 	Cast          []string    `json:"cast,omitempty"`
 	Genre         string      `json:"genre,omitempty"`
@@ -73,14 +75,17 @@ type Movie struct {
 // Cinema represents a cinema with its movies
 type Cinema struct {
 	Name    string  `json:"name"`
+	Slug    string  `json:"slug"`
 	Address string  `json:"address,omitempty"`
 	Phone   string  `json:"phone,omitempty"`
 	URL     string  `json:"url,omitempty"`
 	Summer  bool    `json:"summer"`
+	Lat     float64 `json:"lat,omitempty"`
+	Lng     float64 `json:"lng,omitempty"`
 	Movies  []Movie `json:"movies"`
 }
 
-// Area represents a cinema area with its slug and display name
+// Area represents a cinema area with its slug and display name.
 type Area struct {
 	Slug string `json:"slug"`
 	Name string `json:"name"`
@@ -116,9 +121,12 @@ type TodaySchedule struct {
 // CinemaTodayMovies represents movies playing today at a cinema
 type CinemaTodayMovies struct {
 	CinemaName    string           `json:"cinema_name"`
+	CinemaSlug    string           `json:"cinema_slug"`
 	CinemaURL     string           `json:"cinema_url"`
 	CinemaAddress string           `json:"cinema_address"`
 	CinemaSummer  bool             `json:"cinema_summer"`
+	CinemaLat     float64          `json:"cinema_lat,omitempty"`
+	CinemaLng     float64          `json:"cinema_lng,omitempty"`
 	Movies        []MovieWithTimes `json:"movies"`
 }
 
@@ -383,8 +391,10 @@ func (cc *CinemaCrawler) Crawl() (*Schedule, error) {
 	)
 
 	c.OnHTML("div.item.card-item", func(e *colly.HTMLElement) {
+		cinemaName := strings.TrimSpace(e.ChildText("h2.item-title a"))
 		cinema := Cinema{
-			Name:    strings.TrimSpace(e.ChildText("h2.item-title a")),
+			Name:    cinemaName,
+			Slug:    slugify(cinemaName),
 			URL:     e.Request.AbsoluteURL(e.ChildAttr("h2.item-title a", "href")),
 			Address: strings.TrimSpace(e.ChildText("address")),
 			Summer:  strings.Contains(normalizeGreek(e.ChildText("div.tags")), "θερινο"),
@@ -416,6 +426,12 @@ func (cc *CinemaCrawler) Crawl() (*Schedule, error) {
 				movie.Cast = cast
 			} else {
 				log.Println("Failed to fetch movie details:", err)
+			}
+			// Slug uses original (English) title if available — avoids Greek encoding in URLs.
+			if movie.OriginalTitle != "" {
+				movie.Slug = slugify(movie.OriginalTitle)
+			} else {
+				movie.Slug = slugify(movie.Title)
 			}
 
 			// Parse screening times
@@ -672,9 +688,12 @@ func (s *Schedule) GetScheduleForDate(targetDate time.Time) *TodaySchedule {
 	for _, cinema := range s.Cinemas {
 		cinemaTodayMovies := CinemaTodayMovies{
 			CinemaName:    cinema.Name,
+			CinemaSlug:    cinema.Slug,
 			CinemaURL:     cinema.URL,
 			CinemaAddress: cinema.Address,
 			CinemaSummer:  cinema.Summer,
+			CinemaLat:     cinema.Lat,
+			CinemaLng:     cinema.Lng,
 			Movies:        []MovieWithTimes{},
 		}
 
@@ -794,6 +813,8 @@ func runAllAreas(areas []string) {
 				CinemaAddress: cinema.Address,
 				CinemaURL:     cinema.URL,
 				CinemaSummer:  cinema.Summer,
+				CinemaLat:     cinema.Lat,
+				CinemaLng:     cinema.Lng,
 				Movies:        []MovieWithTimes{},
 			}
 
@@ -830,12 +851,23 @@ func runAllAreas(areas []string) {
 
 // ------------------ SOCIAL SHARING (OG TAGS) ------------------
 
+var greekToLatin = map[rune]string{
+	'α': "a", 'β': "v", 'γ': "g", 'δ': "d", 'ε': "e", 'ζ': "z",
+	'η': "i", 'θ': "th", 'ι': "i", 'κ': "k", 'λ': "l", 'μ': "m",
+	'ν': "n", 'ξ': "x", 'ο': "o", 'π': "p", 'ρ': "r", 'σ': "s",
+	'ς': "s", 'τ': "t", 'υ': "y", 'φ': "f", 'χ': "ch", 'ψ': "ps",
+	'ω': "o",
+}
+
 func slugify(s string) string {
+	s = normalizeGreek(s) // strips accents, lowercases
 	var result strings.Builder
-	for _, r := range strings.ToLower(strings.TrimSpace(s)) {
-		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+	for _, r := range s {
+		if latin, ok := greekToLatin[r]; ok {
+			result.WriteString(latin)
+		} else if unicode.IsLetter(r) || unicode.IsDigit(r) {
 			result.WriteRune(r)
-		} else if r == ' ' || r == '-' || r == '_' {
+		} else {
 			result.WriteRune('-')
 		}
 	}
@@ -853,11 +885,7 @@ func findMovieBySlug(slug string) *Movie {
 		for ci := range cinemas {
 			for mi := range cinemas[ci].Movies {
 				movie := &cinemas[ci].Movies[mi]
-				displayTitle := movie.GreekTitle
-				if displayTitle == "" {
-					displayTitle = movie.Title
-				}
-				if slugify(displayTitle) == slug {
+				if movie.Slug == slug {
 					return movie
 				}
 			}
@@ -910,9 +938,11 @@ func handleMoviePage(w http.ResponseWriter, r *http.Request) {
 
 	pageURL := fmt.Sprintf("%s://%s/movie/%s", scheme, host, slug)
 
-	// Preserve original query params in the redirect URL
+	// Preserve original query params in the redirect URL.
+	// Include the pre-computed slug so the JS can build clean URLs immediately.
 	q := r.URL.Query()
 	q.Set("movie", displayTitle)
+	q.Set("slug", slug)
 	redirectTo := "/?" + q.Encode()
 
 	// For JS context (script tag): JSON-escape to keep & as-is (html.Entities are NOT decoded in script tags)
@@ -1033,6 +1063,107 @@ func init() {
 	os.MkdirAll(imageCacheDir, 0755)
 }
 
+
+// crawlCinemaCoords fetches a cinema's hall page and extracts lat/lng from the
+// embedded Google Maps link (destination=lat+lng).
+func crawlCinemaCoords(hallURL string) (lat, lng float64, ok bool) {
+	c := colly.NewCollector()
+	c.OnHTML(`a[href*="destination="]`, func(e *colly.HTMLElement) {
+		if ok {
+			return // already found
+		}
+		href := e.Attr("href")
+		idx := strings.Index(href, "destination=")
+		if idx < 0 {
+			return
+		}
+		coords := href[idx+len("destination="):]
+		coords = strings.ReplaceAll(coords, "%20", "+")
+		parts := strings.SplitN(coords, "+", 2)
+		if len(parts) != 2 {
+			return
+		}
+		lat, _ = strconv.ParseFloat(parts[0], 64)
+		lng, _ = strconv.ParseFloat(strings.Split(parts[1], "&")[0], 64)
+		ok = lat != 0
+	})
+	c.Visit(hallURL)
+	return
+}
+
+// crawlCoordsBackground visits each cinema's hall page to extract coordinates.
+// Cinemas that already have coords (from cache) are skipped. Results are
+// persisted to schedule_cache.json incrementally.
+func crawlCoordsBackground() {
+	snap := latestSchedule
+	if snap == nil {
+		return
+	}
+	first := true
+	for areaName, cinemas := range snap.Areas {
+		changed := false
+		for i, cinema := range cinemas {
+			if cinema.Lat != 0 || cinema.URL == "" {
+				continue
+			}
+			if !first {
+				time.Sleep(time.Second)
+			}
+			first = false
+			lat, lng, ok := crawlCinemaCoords(cinema.URL)
+			if !ok {
+				log.Printf("Coords: no result for %q", cinema.Name)
+				continue
+			}
+			snap.Areas[areaName][i].Lat = lat
+			snap.Areas[areaName][i].Lng = lng
+			changed = true
+			log.Printf("Coords %q → %.5f, %.5f", cinema.Name, lat, lng)
+		}
+		if changed {
+			saveScheduleCache(snap)
+		}
+	}
+	log.Println("Cinema coord crawl complete")
+}
+
+// thisThursdayMidnight returns midnight of the most recent (or current) Thursday
+// in local time. Used to determine whether the cached schedule is from this week.
+func thisThursdayMidnight() time.Time {
+	now := time.Now()
+	// Weekday(): 0=Sun 1=Mon 2=Tue 3=Wed 4=Thu 5=Fri 6=Sat
+	// daysSinceThursday: Thu=0 Fri=1 Sat=2 Sun=3 Mon=4 Tue=5 Wed=6
+	daysSince := (int(now.Weekday()) + 3) % 7
+	thu := now.AddDate(0, 0, -daysSince)
+	return time.Date(thu.Year(), thu.Month(), thu.Day(), 0, 0, 0, 0, thu.Location())
+}
+
+// handleStatus returns whether the cached schedule was updated after the most
+// recent Thursday midnight, so the frontend can warn users on Thursdays when the
+// new weekly schedule hasn't been published yet.
+func handleStatus(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+
+	type statusResponse struct {
+		ScheduleCurrent bool      `json:"schedule_current"`
+		UpdatedAt       time.Time `json:"updated_at"`
+	}
+
+	if r.URL.Query().Get("force_stale") == "1" {
+		json.NewEncoder(w).Encode(statusResponse{ScheduleCurrent: false})
+		return
+	}
+	if latestSchedule == nil {
+		json.NewEncoder(w).Encode(statusResponse{ScheduleCurrent: false})
+		return
+	}
+	json.NewEncoder(w).Encode(statusResponse{
+		ScheduleCurrent: !latestSchedule.UpdatedAt.Before(thisThursdayMidnight()),
+		UpdatedAt:       latestSchedule.UpdatedAt,
+	})
+}
+
 func main() {
 	skipCrawl := flag.Bool("skip-crawl", false, "skip crawling and serve cached schedule only (fast dev restart)")
 	flag.Parse()
@@ -1057,12 +1188,13 @@ func main() {
 				{Slug: "irakleio", Name: "ΗΡΑΚΛΕΙΟ"},
 			}
 		}
-		interval := 6 * time.Hour
-		go RunMultiAreaCrawlerBackground(areas, interval)
+
+		go RunMultiAreaCrawlerBackground(areas)
 	}
 
 	// HTTP server
 	http.HandleFunc("/api/schedule", handleScheduleForDate)
+	http.HandleFunc("/api/status", handleStatus)
 	http.HandleFunc("/movie/", handleMoviePage)             // social sharing (OG tags) + redirect
 	http.Handle("/", http.FileServer(http.Dir("../web")))   // serve web app
 	http.Handle("/images/", http.StripPrefix("/images/", http.FileServer(http.Dir(imageCacheDir))))
@@ -1071,18 +1203,55 @@ func main() {
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
 
-// Run crawler and update the global variable in the background
-func RunMultiAreaCrawlerBackground(areas []Area, interval time.Duration) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-
-	updateSchedule(areas)
-	for range ticker.C {
-		updateSchedule(areas)
+// Run crawler and update the global variable in the background.
+// On startup, uses exponential backoff (1m → 2m → 4m … capped at 30m) for up to
+// 10 attempts to handle the network not being ready at boot. After the first
+// successful crawl it switches to the normal cadence: every 30 minutes on Thursdays
+// (when schedules are published) and every 24 hours on other days.
+func RunMultiAreaCrawlerBackground(areas []Area) {
+	const maxAttempts = 10
+	delay := time.Minute
+	initialCrawlDone := false
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		if updateSchedule(areas) {
+			initialCrawlDone = true
+			break
+		}
+		if attempt == maxAttempts {
+			log.Printf("Initial crawl failed after %d attempts, will retry on next scheduled run", maxAttempts)
+			break
+		}
+		log.Printf("Initial crawl failed (attempt %d/%d), retrying in %s...", attempt, maxAttempts, delay)
+		time.Sleep(delay)
+		delay *= 2
+		if delay > 30*time.Minute {
+			delay = 30 * time.Minute
+		}
+	}
+	if initialCrawlDone {
+		go crawlCoordsBackground()
+	}
+	lastCrawl := time.Now()
+	for {
+		time.Sleep(30 * time.Minute)
+		now := time.Now()
+		isThursday := now.Weekday() == time.Thursday
+		elapsed := now.Sub(lastCrawl)
+		if (isThursday && elapsed >= 30*time.Minute) || elapsed >= 24*time.Hour {
+			if fresh, err := FetchCinemaAreas(); err == nil {
+				areas = fresh
+			} else {
+				log.Printf("Failed to refresh area list: %v, reusing previous list", err)
+			}
+			if updateSchedule(areas) {
+				go crawlCoordsBackground()
+			}
+			lastCrawl = time.Now()
+		}
 	}
 }
 
-func updateSchedule(areas []Area) {
+func updateSchedule(areas []Area) bool {
 	allSchedule := &MultiAreaSchedule{
 		Areas:     make(map[string][]Cinema),
 		UpdatedAt: time.Now(),
@@ -1092,7 +1261,7 @@ func updateSchedule(areas []Area) {
 		crawler := NewCinemaCrawler(area.Slug)
 		schedule, err := crawler.Crawl()
 		if err != nil {
-			log.Printf("Error crawling area %s: %v\n", area, err)
+			log.Printf("Error crawling area %s: %v\n", area.Name, err)
 			continue
 		}
 
@@ -1114,9 +1283,42 @@ func updateSchedule(areas []Area) {
 		allSchedule.Areas[area.Name] = schedule.Cinemas
 	}
 
+	if len(allSchedule.Areas) == 0 {
+		log.Println("All areas failed to crawl, keeping existing schedule")
+		return false
+	}
+
+	// Preserve coords from the previous schedule so they don't need to be re-fetched.
+	mergeCoords(allSchedule, latestSchedule)
+
 	latestSchedule = allSchedule
 	log.Printf("Schedule updated at %s\n", latestSchedule.UpdatedAt.Format(time.RFC3339))
 	saveScheduleCache(latestSchedule)
+	return true
+}
+
+// mergeCoords copies Lat/Lng from oldSchedule into newSchedule for cinemas that
+// already have coords, matched by slug. This avoids re-fetching hall pages after
+// every Thursday crawl.
+func mergeCoords(newSchedule, oldSchedule *MultiAreaSchedule) {
+	if oldSchedule == nil {
+		return
+	}
+	for area, cinemas := range newSchedule.Areas {
+		oldCinemas := oldSchedule.Areas[area]
+		for i, cinema := range cinemas {
+			if cinema.Lat != 0 {
+				continue
+			}
+			for _, old := range oldCinemas {
+				if old.Slug == cinema.Slug && old.Lat != 0 {
+					newSchedule.Areas[area][i].Lat = old.Lat
+					newSchedule.Areas[area][i].Lng = old.Lng
+					break
+				}
+			}
+		}
+	}
 }
 
 // Handler: full multi-area schedule
@@ -1146,10 +1348,7 @@ func handleScheduleForDate(w http.ResponseWriter, r *http.Request) {
 
 	result := make(map[string]*TodaySchedule)
 	for area, cinemas := range latestSchedule.Areas {
-		s := &Schedule{
-			Area:    area,
-			Cinemas: cinemas,
-		}
+		s := &Schedule{Area: area, Cinemas: cinemas}
 		result[area] = s.GetScheduleForDate(targetDate)
 	}
 
@@ -1184,6 +1383,8 @@ func handleTodaySchedule(w http.ResponseWriter, r *http.Request) {
 				CinemaURL:     cinema.URL,
 				CinemaAddress: cinema.Address,
 				CinemaSummer:  cinema.Summer,
+				CinemaLat:     cinema.Lat,
+				CinemaLng:     cinema.Lng,
 				Movies:        []MovieWithTimes{},
 			}
 

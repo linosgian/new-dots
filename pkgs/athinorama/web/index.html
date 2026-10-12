@@ -165,7 +165,10 @@
         }
 
         .search-result-item {
-            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 14px;
             cursor: pointer;
             transition: all 0.2s ease;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -179,11 +182,40 @@
             background: rgba(102, 126, 234, 0.2);
         }
 
+        .search-result-poster {
+            width: 42px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 5px;
+            flex-shrink: 0;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .search-result-poster-placeholder {
+            width: 42px;
+            height: 60px;
+            border-radius: 5px;
+            flex-shrink: 0;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+        }
+
+        .search-result-info {
+            flex: 1;
+            min-width: 0;
+        }
+
         .search-result-title {
             color: #ffffff;
             font-weight: 600;
-            font-size: 1.05em;
-            margin-bottom: 4px;
+            font-size: 1.0em;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 	.movie-item-expanded {
 	    grid-column: 1 / -1;  /* span full grid width when expanded */
@@ -502,6 +534,12 @@
             transform: translateY(0);
         }
 
+        .nav-button:disabled {
+            opacity: 0.3;
+            cursor: default;
+            pointer-events: none;
+        }
+
         .today-button {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border: none;
@@ -511,39 +549,89 @@
             background: linear-gradient(135deg, #7c8df0 0%, #8b5bb8 100%);
         }
 
-        .date-picker-wrapper {
-            position: relative;
+        .week-strip {
+            display: flex;
+            gap: 6px;
         }
 
-        .date-picker {
-            background: rgba(26, 26, 46, 0.95);
-            border: 1px solid rgba(102, 126, 234, 0.5);
-            color: #ffffff;
-            padding: 12px 16px;
-            border-radius: 12px;
-            font-size: 1em;
-            font-weight: 600;
+        .week-day-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 10px;
+            min-width: 46px;
+            border-radius: 10px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            background: rgba(102, 126, 234, 0.1);
+            color: #c0c0e0;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
         }
 
-        .date-picker:hover {
-            border-color: rgba(102, 126, 234, 0.8);
-            background: rgba(26, 26, 46, 1);
+        .week-day-btn .day-name {
+            font-size: 0.72em;
+            opacity: 0.7;
+            margin-bottom: 2px;
         }
 
-        .date-picker:focus {
-            outline: none;
+        .week-day-btn .day-num {
+            font-size: 1.05em;
+            font-weight: 700;
+        }
+
+        .week-day-btn:hover {
+            background: rgba(102, 126, 234, 0.3);
+            color: #fff;
+        }
+
+        .week-day-btn.is-selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            color: #fff;
         }
 
-        .date-picker::-webkit-calendar-picker-indicator {
-            filter: invert(1);
-            cursor: pointer;
+        .week-day-btn.is-today .day-name::after {
+            content: ' ●';
+            font-size: 0.6em;
+            color: #a0b4ff;
+            vertical-align: middle;
+        }
+
+        .week-day-btn.is-selected.is-today .day-name::after {
+            color: rgba(255,255,255,0.7);
         }
 
         /* Filter Banner */
+        .stale-banner {
+            display: none;
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.12) 0%, rgba(202, 138, 4, 0.12) 100%);
+            border: 1px solid rgba(234, 179, 8, 0.35);
+            border-radius: 16px;
+            padding: 48px 40px;
+            margin: 32px 0;
+            color: #fbbf24;
+            font-size: 1.15em;
+            text-align: center;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stale-banner.active {
+            display: flex;
+        }
+
+        .stale-banner-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .stale-banner-sub {
+            opacity: 0.7;
+            font-size: 0.9em;
+        }
+
         .filter-banner {
             display: none;
             background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
@@ -780,6 +868,48 @@
             padding-bottom: 15px;
             border-bottom: 3px solid rgba(102, 126, 234, 0.3);
             text-transform: capitalize;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            user-select: none;
+        }
+
+        .area-title:hover {
+            color: #8b9ef0;
+        }
+
+        .area-title .area-distance-badge {
+            font-size: 0.45em;
+            font-weight: 400;
+            color: #888;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 3px 10px;
+            flex-shrink: 0;
+        }
+
+        .area-title .area-collapse-icon {
+            margin-left: auto;
+            font-size: 0.5em;
+            opacity: 0.4;
+            transition: transform 0.2s;
+        }
+
+        .area-section.collapsed .area-collapse-icon {
+            transform: rotate(-90deg);
+        }
+
+        .area-section.collapsed .area-cinemas {
+            display: none;
+        }
+
+        .cinema-distance-badge {
+            font-size: 0.78em;
+            color: #888;
+            margin-left: 8px;
+            white-space: nowrap;
         }
 
         .cinema-card {
@@ -1230,6 +1360,83 @@
             background: rgba(255, 255, 255, 0.15);
         }
 
+
+        .area-distance {
+            margin-left: auto;
+            color: #666;
+            font-size: 0.82em;
+            flex-shrink: 0;
+        }
+
+        .profile-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .profile-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(102, 126, 234, 0.35);
+            background: rgba(102, 126, 234, 0.1);
+            color: #c0c0e0;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .profile-chip:hover {
+            background: rgba(102, 126, 234, 0.25);
+            color: #fff;
+        }
+
+        .profile-chip.active {
+            background: rgba(102, 126, 234, 0.45);
+            border-color: #667eea;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .profile-chip.add-chip {
+            border-style: dashed;
+            color: #888;
+        }
+
+        .chip-delete, .chip-rename {
+            font-size: 0.8em;
+            line-height: 1;
+            padding: 0 2px;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .profile-chip:hover .chip-delete,
+        .profile-chip:hover .chip-rename {
+            opacity: 0.5;
+        }
+
+        .chip-delete:hover {
+            opacity: 1 !important;
+            background: rgba(255, 100, 100, 0.2);
+        }
+
+        .chip-rename:hover {
+            opacity: 1 !important;
+            background: rgba(102, 126, 234, 0.3);
+        }
+
+        .area-toggle-all-btn {
+            width: 100%;
+            margin-bottom: 14px;
+        }
+
+
         @keyframes fadeIn {
             from {
                 opacity: 0;
@@ -1280,16 +1487,15 @@
             .nav-button {
                 padding: 10px 16px;
                 font-size: 0.95em;
-                flex: 1;
             }
 
-            .nav-button span {
-                display: none;
+            .week-strip {
+                gap: 4px;
             }
 
-            .today-button {
-                flex: 0 0 auto;
-                min-width: 80px;
+            .week-day-btn {
+                min-width: 38px;
+                padding: 7px 6px;
             }
 
             .settings-button {
@@ -1516,23 +1722,10 @@
                 <span>⚙️</span>
                 <span>Περιοχές</span>
             </button>
-            <h1>Cinema Screenings</h1>
+            <h1 onclick="goToToday()" style="cursor:pointer;" title="Αρχική">Cinema Screenings</h1>
             <div class="date-navigation">
-                <button class="nav-button" onclick="changeDate(-1)">
-                    ← Προηγούμενη
-                </button>
-                
-                <div class="date-picker-wrapper">
-                    <input type="date" id="datePicker" class="date-picker" onchange="onDatePickerChange()">
-                </div>
-                
-                <button class="nav-button today-button" onclick="goToToday()">
-                    📅 Σήμερα
-                </button>
-                
-                <button class="nav-button" onclick="changeDate(1)">
-                    Επόμενη →
-                </button>
+                <div id="weekStrip" class="week-strip"></div>
+                <button class="nav-button today-button" onclick="goToToday()">📅 Σήμερα</button>
             </div>
             <div class="date-display" id="dateDisplay"></div>
         </header>
@@ -1570,6 +1763,12 @@
             <div class="search-results" id="searchResults"></div>
         </div>
 
+        <!-- Stale schedule banner (Thursdays only) -->
+        <div class="stale-banner" id="staleBanner">
+            <div class="stale-banner-title">Αναμένουμε το εβδομαδιαίο πρόγραμμα</div>
+            <div class="stale-banner-sub">Το athinorama.gr δεν έχει ανανεώσει ακόμα το πρόγραμμα της εβδομάδας.</div>
+        </div>
+
         <div id="content">
             <div class="loading">Loading screenings...</div>
         </div>
@@ -1587,11 +1786,11 @@
     <div id="settingsModal" class="modal">
         <div class="modal-content settings-modal-content">
             <button class="modal-close" onclick="closeSettingsModal()">×</button>
-            <div class="settings-title">Επιλογή Περιοχών</div>
-            <div class="settings-subtitle">Επίλεξε τις περιοχές που σε ενδιαφέρουν</div>
-            <div class="area-filters" id="areaFiltersList"></div>
+            <div class="settings-title">Περιοχές</div>
+            <div id="profileBar" class="profile-bar"></div>
+<div class="area-filters" id="areaFiltersList"></div>
             <div class="settings-actions">
-                <button class="settings-button-secondary" onclick="selectAllAreas()">Επιλογή Όλων</button>
+                <button class="settings-button-secondary" onclick="saveAsNewProfile()">+ Νέο προφίλ</button>
                 <button class="settings-button-primary" onclick="saveAreaPreferences()">Αποθήκευση</button>
             </div>
         </div>
@@ -1605,8 +1804,8 @@
 
         function slugify(s) {
             return s.toLowerCase().trim()
-                .replace(/[^\p{L}\p{N}]/gu, '-')
-                .replace(/-+/g, '-')
+                .normalize('NFD').replace(/[̀-ͯ]/g, '')
+                .replace(/[^a-z0-9]+/g, '-')
                 .replace(/^-|-$/g, '');
         }
         let isNavigatingHistory = false;
@@ -1614,6 +1813,7 @@
 	let movieDataStore = new Map();
 	let movieDataCounter = 0;
 	let lastFetchedDate = null;
+	let currentMovieSlug = null;
 	let currentCinemaFilter = null;
 	let currentScreeningTime = null;
         const AREAS_STORAGE_KEY = 'cinema_selected_areas';
@@ -1639,12 +1839,52 @@
             return `${year}-${month}-${day}`;
         }
 
+        // Schedule week: Thursday → Wednesday. Returns { start, end } as Date objects (midnight local).
+        function getScheduleWeek() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            // Days since last Thursday (0=Thu, 1=Fri, ..., 6=Wed)
+            const dayOfWeek = today.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+            const daysSinceThursday = (dayOfWeek + 3) % 7; // Thu=0, Fri=1, Sat=2, Sun=3, Mon=4, Tue=5, Wed=6
+            const start = new Date(today);
+            start.setDate(today.getDate() - daysSinceThursday);
+            const end = new Date(start);
+            end.setDate(start.getDate() + 6); // Wednesday
+            return { start, end };
+        }
+
         function updateDateDisplay() {
+            const strip = document.getElementById('weekStrip');
             const dateDisplay = document.getElementById('dateDisplay');
-            const datePicker = document.getElementById('datePicker');
-            
-            dateDisplay.textContent = formatDateForDisplay(currentDate);
-            datePicker.value = formatDateForAPI(currentDate);
+            const { start } = getScheduleWeek();
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const sel = new Date(currentDate); sel.setHours(0, 0, 0, 0);
+            const dayNames = ['Κυρ', 'Δευ', 'Τρι', 'Τετ', 'Πέμ', 'Παρ', 'Σάβ'];
+
+            let html = '';
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(start);
+                d.setDate(start.getDate() + i);
+                const classes = ['week-day-btn',
+                    d.getTime() === sel.getTime() ? 'is-selected' : '',
+                    d.getTime() === today.getTime() ? 'is-today' : ''
+                ].filter(Boolean).join(' ');
+                html += `<button class="${classes}" onclick="selectWeekDay('${formatDateForAPI(d)}')">
+                    <span class="day-name">${dayNames[d.getDay()]}</span>
+                    <span class="day-num">${d.getDate()}</span>
+                </button>`;
+            }
+            if (strip) strip.innerHTML = html;
+            if (dateDisplay) dateDisplay.textContent = formatDateForDisplay(currentDate);
+        }
+
+        function selectWeekDay(dateStr) {
+            currentDate = new Date(dateStr + 'T00:00:00');
+            currentCinemaFilter = null;
+            currentScreeningTime = null;
+            updateDateDisplay();
+            updateURL();
+            fetchSchedule();
         }
 
         function updateURL(replace = false) {
@@ -1661,7 +1901,8 @@
 
             let path;
             if (currentMovieFilter) {
-                path = '/movie/' + slugify(currentMovieFilter);
+                const slug = currentMovieSlug || slugify(currentMovieFilter);
+                path = '/movie/' + slug;
             } else {
                 path = '/';
             }
@@ -1670,6 +1911,7 @@
             const state = {
                 date: formatDateForAPI(currentDate),
                 movie: currentMovieFilter,
+                movieSlug: currentMovieSlug,
                 cinema: currentCinemaFilter,
                 time: currentScreeningTime
             };
@@ -1692,7 +1934,16 @@
             if (movieParam) {
                 currentMovieFilter = movieParam;
             }
-            
+
+            // Slug is injected by the backend redirect; also try extracting from the path.
+            const slugParam = params.get('slug');
+            if (slugParam) {
+                currentMovieSlug = slugParam;
+            } else if (currentMovieFilter) {
+                const pathSlug = window.location.pathname.match(/^\/movie\/(.+)/)?.[1];
+                if (pathSlug) currentMovieSlug = pathSlug;
+            }
+
             const cinemaParam = params.get('cinema');
             if (cinemaParam) {
                 currentCinemaFilter = cinemaParam;
@@ -1723,6 +1974,7 @@
                     currentDate = new Date(event.state.date + 'T00:00:00');
                 }
                 currentMovieFilter = event.state.movie || null;
+                currentMovieSlug = event.state.movieSlug || null;
                 currentCinemaFilter = event.state.cinema || null;
                 currentScreeningTime = event.state.time || null;
             } else {
@@ -1740,19 +1992,10 @@
             }
         });
 
-        function changeDate(days) {
-            currentDate = new Date(currentDate);
-            currentDate.setDate(currentDate.getDate() + days);
-            currentCinemaFilter = null;
-            currentScreeningTime = null;
-            updateDateDisplay();
-            updateURL();
-            fetchSchedule();
-        }
-
         function goToToday() {
             currentDate = new Date();
             currentMovieFilter = null;
+            currentMovieSlug = null;
             currentCinemaFilter = null;
             currentScreeningTime = null;
             updateDateDisplay();
@@ -1760,16 +2003,6 @@
             fetchSchedule();
         }
 
-        function onDatePickerChange() {
-            const datePicker = document.getElementById('datePicker');
-            const selectedDate = new Date(datePicker.value + 'T00:00:00');
-            currentDate = selectedDate;
-            currentCinemaFilter = null;
-            currentScreeningTime = null;
-            updateDateDisplay();
-            updateURL();
-            fetchSchedule();
-        }
 
         function formatAreaName(area) {
             return area.replace(/_/g, ' ').replace(/-/g, ', ').split(' ')
@@ -1782,7 +2015,7 @@
             for (const [area, schedule] of Object.entries(allScheduleData)) {
                 if (!schedule.cinemas) continue;
                 for (const cinema of schedule.cinemas) {
-                    if (cinema.cinema_name === cinemaName) {
+                    if (cinema.cinema_slug === cinemaName) {
                         return { area, cinema };
                     }
                 }
@@ -1790,15 +2023,104 @@
             return null;
         }
 
-        // Area filter management
+        // ── Area & profile management ────────────────────────────────────────────
+
+        const PROFILES_KEY      = 'cinema_profiles';
+        const ACTIVE_PROFILE_KEY = 'cinema_active_profile';
+
+        let activeProfile = null;   // string name of active profile, or null for 'all'
+        let areaDistances = {};     // area → km (populated after geolocation)
+        let sortedAreaOrder = null; // null = default alpha, array = distance-sorted
+
+        function getAreaCoords(areaName) {
+            const schedule = allScheduleData?.[areaName];
+            if (!schedule?.cinemas) return null;
+            let sumLat = 0, sumLng = 0, n = 0;
+            for (const c of schedule.cinemas) {
+                if (c.cinema_lat && c.cinema_lng) { sumLat += c.cinema_lat; sumLng += c.cinema_lng; n++; }
+            }
+            return n > 0 ? { lat: sumLat / n, lng: sumLng / n } : null;
+        }
+
+        function haversineKm(lat1, lng1, lat2, lng2) {
+            const R = 6371, toRad = d => d * Math.PI / 180;
+            const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+            const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng/2)**2;
+            return 2 * R * Math.asin(Math.sqrt(a));
+        }
+
+        let userLat = null, userLng = null;
+        let collapsedAreas = new Set(); // areas collapsed in main view (not removed from profile)
+
+        function tryGeolocate() {
+            if (!navigator.geolocation) return;
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    userLat = pos.coords.latitude;
+                    userLng = pos.coords.longitude;
+                    applyDistanceSort();
+                    renderSchedule(allScheduleData);
+                },
+                () => {}, // silently fall back to alphabetical
+                { timeout: 8000, maximumAge: 300000 }
+            );
+        }
+
+        function applyDistanceSort() {
+            if (userLat == null) return;
+            getAllAreas().forEach(area => {
+                const coords = getAreaCoords(area);
+                if (coords) areaDistances[area] = haversineKm(userLat, userLng, coords.lat, coords.lng);
+            });
+            sortedAreaOrder = [...Object.keys(allScheduleData || {})].sort((a, b) => {
+                const da = areaDistances[a], db = areaDistances[b];
+                if (da == null && db == null) return 0;
+                if (da == null) return 1;
+                if (db == null) return -1;
+                return da - db;
+            });
+        }
+
+        function cinemaDistance(cinema) {
+            if (userLat == null || !cinema.cinema_lat || !cinema.cinema_lng) return null;
+            return haversineKm(userLat, userLng, cinema.cinema_lat, cinema.cinema_lng);
+        }
+
+        function toggleAreaCollapse(area) {
+            if (collapsedAreas.has(area)) collapsedAreas.delete(area);
+            else collapsedAreas.add(area);
+            renderSchedule(allScheduleData);
+        }
+
+        function loadProfiles() {
+            try { return JSON.parse(localStorage.getItem(PROFILES_KEY) || '{}'); } catch { return {}; }
+        }
+
+        function saveProfiles(profiles) {
+            localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+        }
+
         function loadAreaPreferences() {
             const stored = localStorage.getItem(AREAS_STORAGE_KEY);
-            if (stored) {
+            activeProfile = localStorage.getItem(ACTIVE_PROFILE_KEY) || null;
+            const profiles = loadProfiles();
+
+            if (activeProfile && profiles[activeProfile]) {
+                selectedAreas = new Set(profiles[activeProfile]);
+            } else if (activeProfile === '__all__') {
+                selectedAreas = new Set(); // populated after schedule loads
+            } else if (stored) {
+                // Migrate old flat storage into 'Κανονικό' profile
                 try {
-                    selectedAreas = new Set(JSON.parse(stored));
-                } catch (e) {
-                    selectedAreas = new Set();
-                }
+                    const areas = JSON.parse(stored);
+                    selectedAreas = new Set(areas);
+                    if (!profiles['Κανονικό']) {
+                        profiles['Κανονικό'] = areas;
+                        saveProfiles(profiles);
+                        activeProfile = 'Κανονικό';
+                        localStorage.setItem(ACTIVE_PROFILE_KEY, activeProfile);
+                    }
+                } catch { selectedAreas = new Set(); }
             }
         }
 
@@ -1808,41 +2130,125 @@
 
         function getAllAreas() {
             if (!allScheduleData) return [];
-            return Object.keys(allScheduleData).sort();
+            const areas = Object.keys(allScheduleData);
+            if (sortedAreaOrder) {
+                return sortedAreaOrder.filter(a => areas.includes(a))
+                    .concat(areas.filter(a => !sortedAreaOrder.includes(a)).sort());
+            }
+            return areas.sort();
+        }
+
+        function renderProfileBar() {
+            const profiles = loadProfiles();
+            const bar = document.getElementById('profileBar');
+            if (!bar) return;
+
+            let html = '';
+            // Built-in 'All' chip
+            const allActive = activeProfile === '__all__';
+            html += `<button class="profile-chip${allActive ? ' active' : ''}" onclick="switchProfile('__all__')">Όλες</button>`;
+
+            // User profiles
+            for (const name of Object.keys(profiles)) {
+                const isActive = activeProfile === name;
+                const safeName = name.replace(/'/g, "\\'");
+                html += `<button class="profile-chip${isActive ? ' active' : ''}" onclick="switchProfile('${safeName}')">
+                    ${name}
+                    <span class="chip-rename" onclick="event.stopPropagation(); renameProfile('${safeName}')" title="Μετονομασία">✎</span>
+                    <span class="chip-delete" onclick="event.stopPropagation(); deleteProfile('${safeName}')" title="Διαγραφή">✕</span>
+                </button>`;
+            }
+
+            html += `<button class="profile-chip add-chip" onclick="saveAsNewProfile()">+</button>`;
+            bar.innerHTML = html;
+        }
+
+        function switchProfile(name) {
+            const profiles = loadProfiles();
+            activeProfile = name;
+            localStorage.setItem(ACTIVE_PROFILE_KEY, name);
+
+            if (name === '__all__') {
+                selectedAreas = new Set(getAllAreas());
+            } else if (profiles[name]) {
+                selectedAreas = new Set(profiles[name]);
+            }
+
+            renderProfileBar();
+            renderAreaList();
+            // Apply immediately
+            saveAreaPreferencesToStorage();
+            renderSchedule(allScheduleData);
+        }
+
+        function renameProfile(name) {
+            const newName = prompt('Νέο όνομα:', name);
+            if (!newName || !newName.trim() || newName.trim() === name) return;
+            const trimmed = newName.trim();
+            const profiles = loadProfiles();
+            profiles[trimmed] = profiles[name];
+            delete profiles[name];
+            saveProfiles(profiles);
+            if (activeProfile === name) {
+                activeProfile = trimmed;
+                localStorage.setItem(ACTIVE_PROFILE_KEY, trimmed);
+            }
+            renderProfileBar();
+        }
+
+        function deleteProfile(name) {
+            if (!confirm(`Διαγραφή προφίλ "${name}";`)) return;
+            const profiles = loadProfiles();
+            delete profiles[name];
+            saveProfiles(profiles);
+            if (activeProfile === name) {
+                activeProfile = null;
+                localStorage.removeItem(ACTIVE_PROFILE_KEY);
+            }
+            renderProfileBar();
+        }
+
+        function renderAreaList(areas) {
+            const filtersList = document.getElementById('areaFiltersList');
+            if (!filtersList) return;
+            areas = areas || getAllAreas();
+            // Auto-fill only for the __all__ pseudo-profile on first load (schedule wasn't ready yet).
+            if (activeProfile === '__all__' && selectedAreas.size === 0) selectedAreas = new Set(areas);
+
+            const allSelected = areas.length > 0 && areas.every(a => selectedAreas.has(a));
+            let html = `<button class="settings-button-secondary area-toggle-all-btn" onclick="toggleSelectAll()">
+                ${allSelected ? 'Αποεπιλογή όλων' : 'Επιλογή όλων'}
+            </button>`;
+            areas.forEach(area => {
+                const checked = selectedAreas.has(area);
+                const areaName = formatAreaName(area);
+                const dist = areaDistances[area];
+                const distHTML = dist != null ? `<span class="area-distance">${dist.toFixed(1)} km</span>` : '';
+                html += `
+                    <label class="area-filter-item" for="area-${area}">
+                        <input type="checkbox" id="area-${area}" class="area-checkbox"
+                            value="${area}" ${checked ? 'checked' : ''} onchange="toggleArea('${area}')"/>
+                        <span class="area-label">${areaName}</span>
+                        ${distHTML}
+                    </label>`;
+            });
+            filtersList.innerHTML = html;
+        }
+
+        function toggleSelectAll() {
+            const areas = getAllAreas();
+            if (areas.every(a => selectedAreas.has(a))) {
+                selectedAreas.clear();
+            } else {
+                areas.forEach(a => selectedAreas.add(a));
+            }
+            renderAreaList();
         }
 
         function openSettings() {
-            const modal = document.getElementById('settingsModal');
-            const filtersList = document.getElementById('areaFiltersList');
-            
-            const allAreas = getAllAreas();
-            
-            // If no areas selected yet, select all by default
-            if (selectedAreas.size === 0) {
-                selectedAreas = new Set(allAreas);
-            }
-            
-            let html = '';
-            allAreas.forEach(area => {
-                const checked = selectedAreas.has(area);
-                const areaName = formatAreaName(area);
-                html += `
-                    <label class="area-filter-item" for="area-${area}">
-                        <input 
-                            type="checkbox" 
-                            id="area-${area}" 
-                            class="area-checkbox" 
-                            value="${area}"
-                            ${checked ? 'checked' : ''}
-                            onchange="toggleArea('${area}')"
-                        />
-                        <span class="area-label">${areaName}</span>
-                    </label>
-                `;
-            });
-            
-            filtersList.innerHTML = html;
-            modal.classList.add('active');
+            renderProfileBar();
+            renderAreaList();
+            document.getElementById('settingsModal').classList.add('active');
         }
 
         function closeSettingsModal() {
@@ -1857,56 +2263,81 @@
             }
         }
 
-        function selectAllAreas() {
-            const allAreas = getAllAreas();
-            selectedAreas = new Set(allAreas);
-            
-            // Update checkboxes
-            allAreas.forEach(area => {
-                const checkbox = document.getElementById(`area-${area}`);
-                if (checkbox) checkbox.checked = true;
-            });
-        }
 
         function saveAreaPreferences() {
+            if (activeProfile && activeProfile !== '__all__') {
+                const profiles = loadProfiles();
+                profiles[activeProfile] = [...selectedAreas];
+                saveProfiles(profiles);
+            }
             saveAreaPreferencesToStorage();
             closeSettingsModal();
+            fetchWeekMovies(); // rebuild week movie map for new area selection
             renderSchedule(allScheduleData);
         }
 
+        function saveAsNewProfile() {
+            const name = prompt('Όνομα προφίλ:');
+            if (!name || !name.trim()) return;
+            const profiles = loadProfiles();
+            profiles[name.trim()] = [...selectedAreas];
+            saveProfiles(profiles);
+            activeProfile = name.trim();
+            localStorage.setItem(ACTIVE_PROFILE_KEY, activeProfile);
+            renderProfileBar();
+        }
+
         // Movie search functionality
-        function getAllMovies() {
-            if (!allScheduleData) return [];
-            
-            const movieMap = new Map();
-            
-            for (const [area, schedule] of Object.entries(allScheduleData)) {
-                if (!selectedAreas.has(area)) continue;
-                if (!schedule.cinemas) continue;
-                
-                for (const cinema of schedule.cinemas) {
-                    for (const movieData of cinema.movies) {
-                        const movie = movieData.movie;
-                        const key = movie.greek_title || movie.title;
-                        
-                        if (!movieMap.has(key)) {
-                            movieMap.set(key, {
-                                displayTitle: movie.greek_title || movie.title,
-                                originalTitle: movie.original_title,
-                                greekTitle: movie.greek_title,
-                                englishTitle: movie.title,
-                                duration: movie.duration,
-                                rating: movie.rating,
-                                genre: movie.genre
-                            });
+        let weekMovieMap = new Map(); // built once from all 7 days, used for search
+
+        function buildWeekMovieMap(weekData) {
+            weekMovieMap = new Map();
+            for (const daySchedule of weekData) {
+                for (const [area, schedule] of Object.entries(daySchedule)) {
+                    if (!selectedAreas.has(area)) continue;
+                    if (!schedule.cinemas) continue;
+                    for (const cinema of schedule.cinemas) {
+                        for (const movieData of cinema.movies) {
+                            const movie = movieData.movie;
+                            const key = movie.greek_title || movie.title;
+                            if (!weekMovieMap.has(key)) {
+                                weekMovieMap.set(key, {
+                                    displayTitle: movie.greek_title || movie.title,
+                                    originalTitle: movie.original_title,
+                                    greekTitle: movie.greek_title,
+                                    englishTitle: movie.title,
+                                    duration: movie.duration,
+                                    rating: movie.rating,
+                                    genre: movie.genre,
+                                    imageUrl: movie.image_url
+                                });
+                            }
                         }
                     }
                 }
             }
-            
-            return Array.from(movieMap.values()).sort((a, b) => 
+        }
+
+        function getAllMovies() {
+            return Array.from(weekMovieMap.values()).sort((a, b) =>
                 a.displayTitle.localeCompare(b.displayTitle, 'el')
             );
+        }
+
+        async function fetchWeekMovies() {
+            const { start } = getScheduleWeek();
+            const dates = Array.from({ length: 7 }, (_, i) => {
+                const d = new Date(start);
+                d.setDate(start.getDate() + i);
+                return formatDateForAPI(d);
+            });
+            const results = await Promise.allSettled(
+                dates.map(date => fetch(`${API_URL}?date=${date}`).then(r => r.json()))
+            );
+            const weekData = results
+                .filter(r => r.status === 'fulfilled')
+                .map(r => r.value);
+            buildWeekMovieMap(weekData);
         }
 
         function normalizeString(str) {
@@ -1977,15 +2408,21 @@
             let html = '';
             results.forEach(movie => {
                 const titleForFilter = movie.displayTitle.replace(/'/g, "\\'");
+                const posterHTML = movie.imageUrl
+                    ? `<img class="search-result-poster" src="${movie.imageUrl}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'search-result-poster-placeholder\\'>🎬</div>'">`
+                    : `<div class="search-result-poster-placeholder">🎬</div>`;
                 html += `
                     <div class="search-result-item" onclick="selectMovieFromSearch('${titleForFilter}')">
-                        <div class="search-result-title">${movie.displayTitle}</div>
-                        ${movie.originalTitle !== movie.displayTitle ? 
-                            `<div class="search-result-subtitle">${movie.originalTitle}</div>` : ''}
-                        <div class="search-result-meta">
-                            ${movie.duration ? `<span class="meta-badge">⏱️ ${movie.duration}'</span>` : ''}
-                            ${movie.rating ? `<span class="meta-badge rating-badge">⭐ ${movie.rating}</span>` : ''}
-                            ${movie.genre ? `<span class="meta-badge">${movie.genre}</span>` : ''}
+                        ${posterHTML}
+                        <div class="search-result-info">
+                            <div class="search-result-title">${movie.displayTitle}</div>
+                            ${movie.originalTitle !== movie.displayTitle ?
+                                `<div class="search-result-subtitle">${movie.originalTitle}</div>` : ''}
+                            <div class="search-result-meta">
+                                ${movie.duration ? `<span class="meta-badge">⏱️ ${movie.duration}'</span>` : ''}
+                                ${movie.rating ? `<span class="meta-badge rating-badge">⭐ ${movie.rating}</span>` : ''}
+                                ${movie.genre ? `<span class="meta-badge">${movie.genre}</span>` : ''}
+                            </div>
                         </div>
                     </div>
                 `;
@@ -2048,6 +2485,7 @@
 
         function clearMovieFilter() {
             currentMovieFilter = null;
+            currentMovieSlug = null;
             currentCinemaFilter = null;
             currentScreeningTime = null;
             updateURL();
@@ -2143,6 +2581,41 @@
                 }
                 
                 if (movieData) {
+                    // Sync the slug from API data so updateURL() uses the canonical slug.
+                    if (movieData.slug && !currentMovieSlug) {
+                        currentMovieSlug = movieData.slug;
+                    }
+
+                    // If this is a screening link (cinema+time in URL), validate it still exists.
+                    // Schedules update on Thursdays, so links from the previous week can go stale.
+                    if (currentCinemaFilter && currentScreeningTime) {
+                        let screeningValid = false;
+                        outer: for (const [, schedule] of Object.entries(allScheduleData)) {
+                            if (!schedule.cinemas) continue;
+                            for (const cinema of schedule.cinemas) {
+                                if (cinema.cinema_slug === currentCinemaFilter) {
+                                    for (const mwt of cinema.movies) {
+                                        const title = mwt.movie.greek_title || mwt.movie.title;
+                                        if (title === currentMovieFilter && mwt.times.includes(currentScreeningTime)) {
+                                            screeningValid = true;
+                                            break outer;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (!screeningValid) {
+                            currentMovieFilter = null;
+                            currentMovieSlug = null;
+                            currentCinemaFilter = null;
+                            currentScreeningTime = null;
+                            currentDate = new Date();
+                            updateURL(true);
+                            renderSchedule(allScheduleData);
+                            return;
+                        }
+                    }
+
                     // Update filter banner
                     document.getElementById('filterMovieTitle').textContent = movieData.greek_title || movieData.title;
                     document.getElementById('filterMovieSubtitle').textContent = movieData.original_title ? `(${movieData.original_title})` : '';
@@ -2268,15 +2741,16 @@
         }
 
 	function openMovieDetails(movieId) {
-	    const movieData = movieDataStore.get(movieId);
-	    if (!movieData) return;
+	    const stored = movieDataStore.get(movieId);
+	    if (!stored) return;
 	    window.history.pushState({ modal: true }, '');
 
 	    const modal = document.getElementById('movieModal');
 	    const modalBody = document.getElementById('modalBody');
-	    
-	    const movie = movieData.movie;
-	    const times = movieData.times;
+
+	    const movie = stored.movie;
+	    const times = stored.times;
+	    const cinema = stored.cinema;
 
 	    const castHTML = movie.cast && movie.cast.length > 0 ? `
 		<div class="modal-cast">
@@ -2351,7 +2825,12 @@
 		<div style="margin-top: 25px;">
 		    <div class="modal-meta-label" style="margin-bottom: 10px;">Προβολές Σε Αυτόν Τον Κινηματογράφο</div>
 		    <div class="showtimes">
-			${times.sort().map(time => `<span class="showtime">${time}</span>`).join('')}
+			${times.sort().map(time => {
+			    const cinemaSlug = cinema ? cinema.cinema_slug : '';
+			    const movieTitle = (movie.greek_title || movie.title).replace(/'/g, "\\'");
+			    const movieSlug = movie.slug || slugify(movie.greek_title || movie.title);
+			    return `<span class="showtime" title="Αντιγραφή συνδέσμου" onclick="copyScreeningLink(event, '${cinemaSlug}', '${time}', '${movieTitle}', '${movieSlug}')">${time}</span>`;
+			}).join('')}
 		    </div>
 		</div>
 
@@ -2379,6 +2858,7 @@
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
                 closeModal();
+                closeSettingsModal();
             }
         });
 
@@ -2403,16 +2883,29 @@
             let html = '';
             let hasResults = false;
 
-            for (const [area, schedule] of Object.entries(data)) {
+            // Respect distance-sorted order if available, otherwise alphabetical
+            const orderedAreas = getAllAreas().filter(a => data[a]);
+
+            for (const area of orderedAreas) {
+                const schedule = data[area];
                 // Filter by selected areas
                 if (!selectedAreas.has(area)) continue;
-                
+
                 if (!schedule.cinemas || schedule.cinemas.length === 0) continue;
+
+                // Sort cinemas by distance (ascending), unknown last
+                const sortedCinemas = [...schedule.cinemas].sort((a, b) => {
+                    const da = cinemaDistance(a), db = cinemaDistance(b);
+                    if (da == null && db == null) return 0;
+                    if (da == null) return 1;
+                    if (db == null) return -1;
+                    return da - db;
+                });
 
                 let areaHTML = '';
                 let cinemaCount = 0;
 
-                schedule.cinemas.forEach((cinema, index) => {
+                sortedCinemas.forEach((cinema, index) => {
                     const cinemaUrl = cinema.cinema_url || '#';
                     const cinemaAddress = cinema.cinema_address || '';
                     
@@ -2452,6 +2945,9 @@
                         return titleA.localeCompare(titleB, 'el');
                     });
                     
+                    const cinemaDist = cinemaDistance(cinema);
+                    const cinemaDistBadge = cinemaDist != null
+                        ? `<span class="cinema-distance-badge">${cinemaDist.toFixed(1)} km</span>` : '';
                     areaHTML += `
                         <div class="cinema-card" style="animation-delay: ${cinemaCount * 0.1}s">
                             <div class="cinema-header">
@@ -2460,6 +2956,7 @@
                                         <a href="${cinemaUrl}" target="_blank" rel="noopener noreferrer">
                                             ${cinema.cinema_name}${cinema.cinema_summer ? ' ☀️' : ' ❄️'} →
                                         </a>
+                                        ${cinemaDistBadge}
                                     </div>
                                     ${cinemaAddress ? `
                                         <div class="cinema-address">
@@ -2481,10 +2978,10 @@ sortedMovies.forEach(movieData => {
     const originalTitle = movie.original_title;
 
     const movieId = movieDataCounter++;
-    movieDataStore.set(movieId, movieData);
+    movieDataStore.set(movieId, { ...movieData, cinema });
 
     const movieTitleForFilter = displayTitle.replace(/'/g, "\\'");
-    const movieSlug = slugify(displayTitle);
+    const movieSlug = movie.slug || slugify(displayTitle);
 
     const posterHTML = movie.image_url
         ? `<img class="movie-poster" src="${movie.image_url}" alt="${displayTitle}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'movie-poster-placeholder\\'>🎬</div>'">`
@@ -2520,8 +3017,8 @@ sortedMovies.forEach(movieData => {
 			</div>
 			<div class="showtimes">
 			    ${times.sort().map(time => {
-			        const cinemaEscaped = cinema.cinema_name.replace(/'/g, "\\'");
-			        return `<span class="showtime" title="Αντιγραφή συνδέσμου" onclick="event.stopPropagation(); event.preventDefault(); copyScreeningLink(event, '${cinemaEscaped}', '${time}', '${movieTitleForFilter}', '${movieSlug}')">${time}</span>`;
+			        const cinemaSlugForLink = cinema.cinema_slug;
+			        return `<span class="showtime" title="Αντιγραφή συνδέσμου" onclick="event.stopPropagation(); event.preventDefault(); copyScreeningLink(event, '${cinemaSlugForLink}', '${time}', '${movieTitleForFilter}', '${movieSlug}')">${time}</span>`;
 			    }).join('')}
 			</div>
 		    </a>
@@ -2536,9 +3033,17 @@ sortedMovies.forEach(movieData => {
                 });
 
                 if (areaHTML) {
-                    html += `<div class="area-section">`;
-                    html += `<h2 class="area-title">${formatAreaName(area)}</h2>`;
-                    html += areaHTML;
+                    const isCollapsed = collapsedAreas.has(area);
+                    const areaDist = areaDistances[area];
+                    const areaDistBadge = areaDist != null
+                        ? `<span class="area-distance-badge">${areaDist.toFixed(1)} km</span>` : '';
+                    html += `<div class="area-section${isCollapsed ? ' collapsed' : ''}">`;
+                    html += `<h2 class="area-title" onclick="toggleAreaCollapse('${area.replace(/'/g, "\\'")}')">
+                        ${formatAreaName(area)}
+                        ${areaDistBadge}
+                        <span class="area-collapse-icon">▼</span>
+                    </h2>`;
+                    html += `<div class="area-cinemas">${areaHTML}</div>`;
                     html += `</div>`;
                 }
             }
@@ -2616,13 +3121,51 @@ sortedMovies.forEach(movieData => {
         }
 
         // Initialize
+        // Read debug flags before updateURL rewrites location.search
+        const debugStale = new URLSearchParams(location.search).has('debug_stale');
         loadAreaPreferences();
         loadFromURL();
         updateURL(true);
-        fetchSchedule();
-        
+        fetchSchedule().then(() => tryGeolocate());
+        fetchWeekMovies();
+
         // Refresh every 5 minutes
         setInterval(fetchSchedule, 5 * 60 * 1000);
+        setInterval(fetchWeekMovies, 30 * 60 * 1000);
+
+        // Thursday stale-schedule polling
+        let staleCheckInterval = null;
+
+        async function checkScheduleStatus() {
+            try {
+                const url = debugStale ? '/api/status?force_stale=1' : '/api/status';
+                const res = await fetch(url);
+                if (!res.ok) return;
+                const data = await res.json();
+                const banner = document.getElementById('staleBanner');
+                const content = document.getElementById('content');
+                if (data.schedule_current) {
+                    if (banner.classList.contains('active')) {
+                        banner.classList.remove('active');
+                        content.style.display = '';
+                        await fetchSchedule();
+                        await fetchWeekMovies();
+                    }
+                    if (staleCheckInterval) {
+                        clearInterval(staleCheckInterval);
+                        staleCheckInterval = null;
+                    }
+                } else {
+                    banner.classList.add('active');
+                    content.style.display = 'none';
+                }
+            } catch (e) { /* ignore network errors */ }
+        }
+
+        if (new Date().getDay() === 4 || debugStale) {
+            checkScheduleStatus();
+            staleCheckInterval = setInterval(checkScheduleStatus, 60 * 1000);
+        }
     </script>
 </body>
 </html>

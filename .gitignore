@@ -3,5 +3,6 @@
 *.qcow2
 /**/node_modules
 /pkgs/cintaye/frontend/data/*
+/pkgs/athinorama/src/athinorama
 /pkgs/cintaye/data/*
 /**/schedule_cache.json
