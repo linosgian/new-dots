@@ -7,6 +7,12 @@
 
 let
   nostos = pkgs.callPackage ../../pkgs/nostos { };
+
+  # ABS has no Nix-level option for libraries - this only exists once the
+  # matching library has been created by hand in the Audiobookshelf UI (must
+  # be a Book-type library, not Podcast - its chapter-update API rejects
+  # anything else). Fill in after creating it.
+  audiobookshelfLibraryId = "CHANGEME-audiobookshelf-library-id";
 in
 {
   environment.systemPackages = [ nostos ];
@@ -38,6 +44,13 @@ in
             export OUTPUT_PATH="/var/lib/nostos/$OUTPUT_NAME"
             export RECORDING_DURATION="$DURATION"
 
+            export AUDIOBOOKSHELF_URL="http://127.0.0.1:${toString config.services.deployedSvcs.defs.audiobookshelf.port}"
+            export AUDIOBOOKSHELF_LIBRARY_ID="${audiobookshelfLibraryId}"
+            # $() trims the trailing newline sops-nix writes to secret files,
+            # which a raw EnvironmentFile load wouldn't - same reasoning as
+            # hosts/ntoulapa/default.nix's grafana_mcp_token wrapper.
+            export AUDIOBOOKSHELF_API_TOKEN="$(cat ${config.sops.secrets.audiobookshelf_nostos_api_token.path})"
+
             # Create output directory if it doesn't exist
             mkdir -p "$OUTPUT_PATH"
 
@@ -61,20 +74,11 @@ in
   };
 
   # Format: nostos@<duration>-<output_name>.timer
-  systemd.timers."nostos@3h-earlybirds" = {
+  systemd.timers."nostos@4h-earlybirds" = {
     description = "Timer for Nostos - Early birds (3h)";
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      OnCalendar = "Mon-Fri *-*-* 08:00:00";
-      Persistent = false;
-    };
-  };
-
-  systemd.timers."nostos@2h-kourafelkithra" = {
-    description = "Timer for Nostos - Kourafelkithra (2h)";
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = "Sat *-*-* 11:00:00";
+      OnCalendar = "Mon-Fri *-*-* 07:00:00";
       Persistent = false;
     };
   };

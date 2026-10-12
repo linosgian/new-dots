@@ -139,4 +139,6 @@ func moveFile(tmpFileName, finalFileName string) {
 	}
 
 	log.Printf("File successfully moved to: %s", finalFileName)
+
+	chapterize(finalFileName)
 }

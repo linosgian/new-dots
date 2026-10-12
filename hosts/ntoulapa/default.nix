@@ -73,6 +73,9 @@
     secrets.deluge_user_password = { };
     secrets.mqtt_homeassistant_password = { };
     secrets.mqtt_zigbee_password = { };
+    secrets.audiobookshelf_nostos_api_token = {
+      owner = "nostos";
+    };
   };
 
   sops.templates."alertmanager-ntfy".content = ''
