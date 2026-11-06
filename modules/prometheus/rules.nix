@@ -40,16 +40,6 @@ in
               };
             }
             {
-              alert = "MoldRiskHumidity";
-              expr = "count_over_time((avg_over_time(mqtt_humidity[1d]) > 65)[7d:1d]) >= 5";
-              for = "0m";
-              labels.severity = "warning";
-              annotations = {
-                summary = "Sustained high humidity at {{ $labels.topic }}";
-                description = "Sensor '{{ $labels.topic }}' had a daily average humidity above 65% on at least 5 of the last 7 days. Mold risk — consider ventilating or dehumidifying.";
-              };
-            }
-            {
               alert = "ToasterOnTooLong";
               expr = ''mqtt_state{topic="zigbee2mqtt_tostiera"} == 1'';
               for = "5m";
@@ -57,6 +47,37 @@ in
               annotations = {
                 summary = "Tostiera has been on for over 5 minutes";
                 description = "The toaster (tostiera) plug has reported ON for more than 5 minutes. Check it hasn't been left on.";
+              };
+            }
+          ];
+        }
+        {
+          name = "mold_risk";
+          rules = [
+            {
+              # Magnus formula intermediate term; mpalkoni (balcony) is outdoor weather,
+              # not a monitored room, so it's excluded here and drops out of everything downstream.
+              record = "room_dew_point_alpha";
+              expr = ''ln(mqtt_humidity{topic!="zigbee2mqtt_mpalkoni"} / 100) + (17.62 * mqtt_temperature) / (243.12 + mqtt_temperature)'';
+            }
+            {
+              record = "room_dew_point_celsius";
+              expr = "243.12 * room_dew_point_alpha / (17.62 - room_dew_point_alpha)";
+            }
+            {
+              # How far air temp is above dew point; the smaller this is, the less a local cold
+              # surface (window, exterior wall corner) needs to undercut room temp to condense.
+              record = "room_dew_point_margin_celsius";
+              expr = "mqtt_temperature - room_dew_point_celsius";
+            }
+            {
+              alert = "MoldRiskDewPointMargin";
+              expr = "count_over_time((avg_over_time(room_dew_point_margin_celsius[1d]) < 5)[7d:1d]) >= 5";
+              for = "0m";
+              labels.severity = "warning";
+              annotations = {
+                summary = "Condensation risk margin low at {{ $labels.topic }}";
+                description = "Sensor '{{ $labels.topic }}' had a daily-average margin (air temp minus dew point) below 5°C on at least 5 of the last 7 days. A cold surface in that room (window, exterior wall) is at meaningful risk of condensation/mold. Consider ventilating, dehumidifying, or heating.";
               };
             }
           ];
