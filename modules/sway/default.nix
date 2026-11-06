@@ -165,39 +165,39 @@ in
       ## TODO: make those configurable
       workspaceOutputAssign = [
         {
-          output = "DP-4";
+          output = "DP-3";
           workspace = "1";
         }
         {
-          output = "DP-4";
+          output = "DP-3";
           workspace = "2";
         }
         {
-          output = "DP-3";
+          output = "DP-4";
           workspace = "3";
         }
         {
-          output = "DP-4";
+          output = "DP-3";
           workspace = "4";
         }
         {
-          output = "DP-3";
+          output = "DP-4";
           workspace = "5";
         }
         {
-          output = "DP-4";
+          output = "DP-3";
           workspace = "6";
         }
         {
-          output = "DP-4";
+          output = "DP-3";
           workspace = "7";
         }
         {
-          output = "DP-4";
+          output = "DP-3";
           workspace = "8";
         }
         {
-          output = "DP-4";
+          output = "DP-3";
           workspace = "9";
         }
       ];

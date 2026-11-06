@@ -27,6 +27,7 @@
           bigger-bar-screens = [
             "Dell Inc. DELL S2721DGF CTPGZ83"
             "BNQ BenQ EL2870U W4M06094SL0"
+            "HP Inc. HP Z27k G3 CN420409X8"
           ];
           smaller-bar-screens = [
             "eDP-1"
