@@ -82,6 +82,7 @@
     darktable
     unstablePkgs.cura-appimage
     git-credential-oauth
+    glab
   ];
 
   home-manager.users.lgian.programs.git-credential-oauth.enable = true;
