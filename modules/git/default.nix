@@ -71,7 +71,7 @@
 
     includes = [
       {
-        condition = "gitdir:~/cflow/";
+        condition = "hasconfig:remote.*.url:https://gitlab.dcm.gg/**";
         path = "~/.config/git/gitconfig-work";
       }
     ];
