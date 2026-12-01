@@ -56,17 +56,6 @@
             sops-nix.nixosModules.sops
           ];
         };
-        headscale = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = {
-            inherit self unstablePkgs;
-            strovilosSrc = strovilos;
-          };
-          modules = [
-            ./hosts/headscale
-            sops-nix.nixosModules.sops
-          ];
-        };
         dell = nixpkgs.lib.nixosSystem {
           specialArgs = { inherit self unstablePkgs; };
           inherit system;

@@ -107,9 +107,6 @@
           "cine" = {
             hostname = "192.168.5.3";
           };
-          "headscale" = {
-            hostname = "headscale.lgian.com";
-          };
           "okeanos" = {
             hostname = "snf-76883.ok-kno.grnetcloud.net";
           };
