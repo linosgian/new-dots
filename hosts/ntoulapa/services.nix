@@ -74,10 +74,24 @@ in
       sonarr = {
         port = 9006;
         host = "series";
+        # Interactive search can take well over nginx's default 60s
+        # proxy_read_timeout when an indexer is slow (seen with Prowlarr's
+        # Pirate Bay indexer), causing a 504 the UI reports as "Unable to
+        # load results" even though Sonarr itself never errors.
+        extraConfig = {
+          proxy_read_timeout = "120s";
+          proxy_send_timeout = "120s";
+          send_timeout = "120s";
+        };
       };
       radarr = {
         port = 9007;
         host = "movies";
+        extraConfig = {
+          proxy_read_timeout = "120s";
+          proxy_send_timeout = "120s";
+          send_timeout = "120s";
+        };
       };
       transmission = {
         port = 9009;
