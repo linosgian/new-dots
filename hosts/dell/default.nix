@@ -77,13 +77,27 @@
     kubectl
     kubectx
     mcp-grafana
+    (callPackage ../../pkgs/chrome-devtools-mcp { })
     slack
     simple-scan
     darktable
     unstablePkgs.cura-appimage
     git-credential-oauth
     glab
+    gcx
   ];
+
+  # Autoloads the "soundbar-bass-cut" easyeffects preset (defined in modules/home.nix)
+  # whenever the dock's analog aux-out (where the soundbar is plugged in) becomes the
+  # active output. Schema reverse-engineered from easyeffects' presets_autoload_manager.cpp:
+  # https://github.com/wwmm/easyeffects
+  home-manager.users.lgian.xdg.dataFile."easyeffects/autoload/output/alsa_output.usb-Generic_USB_Audio_200901010001-00.HiFi__Headphones__sink:Headphones.json".text =
+    builtins.toJSON {
+      device = "alsa_output.usb-Generic_USB_Audio_200901010001-00.HiFi__Headphones__sink";
+      device-description = "USB Audio Headphones";
+      device-profile = "Headphones";
+      preset-name = "soundbar-bass-cut";
+    };
 
   home-manager.users.lgian.programs.git-credential-oauth.enable = true;
   home-manager.users.lgian.programs.ssh = {

@@ -81,7 +81,72 @@
         };
       };
 
-      services.easyeffects.enable = true;
+      services.easyeffects = {
+        enable = true;
+        extraPresets."soundbar-bass-cut".output = {
+          blocklist = [ ];
+          plugins_order = [ "equalizer#0" ];
+          "equalizer#0" = {
+            bypass = false;
+            "input-gain" = 0.0;
+            "output-gain" = 0.0;
+            mode = "IIR";
+            "split-channels" = false;
+            balance = 0.0;
+            "pitch-left" = 0.0;
+            "pitch-right" = 0.0;
+            "num-bands" = 2;
+            left = {
+              band0 = {
+                type = "Hi-pass";
+                mode = "RLC (BT)";
+                slope = "x2";
+                solo = false;
+                mute = false;
+                gain = 0.0;
+                frequency = 50.0;
+                q = 0.707;
+                width = 0.0;
+              };
+              band1 = {
+                type = "Lo-shelf";
+                mode = "RLC (BT)";
+                slope = "x1";
+                solo = false;
+                mute = false;
+                gain = -6.0;
+                frequency = 150.0;
+                q = 0.707;
+                width = 0.0;
+              };
+            };
+            right = {
+              band0 = {
+                type = "Hi-pass";
+                mode = "RLC (BT)";
+                slope = "x2";
+                solo = false;
+                mute = false;
+                gain = 0.0;
+                frequency = 50.0;
+                q = 0.707;
+                width = 0.0;
+              };
+              band1 = {
+                type = "Lo-shelf";
+                mode = "RLC (BT)";
+                slope = "x1";
+                solo = false;
+                mute = false;
+                gain = -6.0;
+                frequency = 150.0;
+                q = 0.707;
+                width = 0.0;
+              };
+            };
+          };
+        };
+      };
       services.ssh-agent = {
         enable = true;
       };
