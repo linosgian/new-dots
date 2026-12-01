@@ -4,7 +4,7 @@ pkgs.stdenv.mkDerivation rec {
   version = "0.1";
 
   src = builtins.fetchGit {
-    url = "https://github.com/linosgian/ehlo";
+    url = "git@github.com:linosgian/ehlo";
     ref = "tmp";
     rev = "1a760557b47eb9589769d46bfca7114f39f6e458";
   };
