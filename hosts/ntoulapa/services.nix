@@ -148,6 +148,20 @@ in
         (lib.mapAttrsToList mkVhost cfg.defs)
         ++ [
           {
+            # Catch-all default server. Without it, a request for any
+            # *.lgian.com name that has no vhost of its own falls through to
+            # whichever vhost nginx happens to treat as default (it was
+            # serving Alertmanager), silently exposing an unrelated service.
+            # Answer unknown hostnames with 404 instead.
+            "catchall" = {
+              serverName = "_";
+              default = true;
+              useACMEHost = "lgian.com";
+              addSSL = true;
+              locations."/".return = "404";
+            };
+          }
+          {
             # Backed by a Unix socket (hosts/ntoulapa/cura.nix's relay
             # container), not a TCP port, so it can't go through
             # mkVhost/deployedSvcs.
