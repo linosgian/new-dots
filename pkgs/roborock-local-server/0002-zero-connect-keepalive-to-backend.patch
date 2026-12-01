@@ -1,0 +1,59 @@
+Zero the MQTT CONNECT keepalive field forwarded to the backend broker.
+
+This firmware generation doesn't send PINGREQ, so mosquitto enforces its
+own 1.5x-declared-keepalive idle timeout and drops the connection every
+~15-45s - cutting off anything slower than that window (map loads, Home
+commands, etc: "robot didn't answer in time"). Rewriting the forwarded
+CONNECT packet's Keep Alive field to 0 tells the broker to disable that
+idle-timeout enforcement entirely for this connection, matching what
+upstream issue #262 describes as the actual fix (not yet shipped as a
+submitted patch anywhere upstream - see pull/263's own diff, which only
+covers socket teardown, not this).
+
+Only the backend-facing copy of the packet is changed; the original
+packet (and its CRC/signature-independent protocol-level parsing used for
+auth/tracing elsewhere) is untouched, since Keep Alive is a protocol-level
+field with no bearing on the application-layer RPC payload signing.
+
+--- a/src/roborock_local_server/bundled_backend/mqtt_tls_proxy_server/server.py
++++ b/src/roborock_local_server/bundled_backend/mqtt_tls_proxy_server/server.py
+@@ -234,6 +234,29 @@
+             return None
+         return packet[protocol_level_idx]
+ 
++    @classmethod
++    def _zero_connect_keepalive(cls, packet: bytes) -> bytes:
++        """Return `packet` with its CONNECT Keep Alive field zeroed, or `packet` unchanged if not parseable.
++
++        Layout after the variable-length "remaining length" field: 2-byte
++        Protocol Name length + name, 1-byte Protocol Level, 1-byte Connect
++        Flags, then the 2-byte big-endian Keep Alive we're zeroing here.
++        """
++        if len(packet) < 8:
++            return packet
++        remaining_len, remaining_len_bytes = cls._decode_remaining_length(packet, 1)
++        if remaining_len is None or remaining_len_bytes == 0:
++            return packet
++        start = 1 + remaining_len_bytes
++        if start + 2 > len(packet):
++            return packet
++        protocol_name_len = int.from_bytes(packet[start : start + 2], "big")
++        protocol_level_idx = start + 2 + protocol_name_len
++        keepalive_idx = protocol_level_idx + 2
++        if keepalive_idx + 2 > len(packet):
++            return packet
++        return packet[:keepalive_idx] + b"\x00\x00" + packet[keepalive_idx + 2 :]
++
+     @staticmethod
+     def _build_connect_reject_packet(protocol_level: int | None) -> bytes | None:
+         if protocol_level == 5:
+@@ -976,7 +999,8 @@
+             c2b_frame_buf = bytearray(initial_remainder)
+             for packet in self._extract_packets(c2b_frame_buf):
+                 self._queue_trace_packet(conn_id, "c2b", packet)
+-            backend.sendall(connect_packet + initial_remainder)
++            backend_connect_packet = self._zero_connect_keepalive(connect_packet)
++            backend.sendall(backend_connect_packet + initial_remainder)
+             c2b = threading.Thread(
+                 target=self._relay,
+                 args=(tls_conn, backend, conn_id, "c2b", c2b_frame_buf),

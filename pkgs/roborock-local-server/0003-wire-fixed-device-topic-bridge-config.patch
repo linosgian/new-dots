@@ -1,0 +1,55 @@
+Wire broker.fixed_device_did/fixed_device_mqtt_usr from the TOML config
+through to MqttTopicBridge.
+
+This firmware generation (S6 Pure a08, 02.13.68) never talks the "rr/m/*"
+cloud-session topic scheme (keyed by rriot_u/mqtt_username/duid) that
+app/admin RPC requests are published on. It only ever publishes/subscribes
+on "rr/d/i/<did>/<mqtt_usr>" and "rr/d/o/<did>/<mqtt_usr>", keyed by its
+firmware-native numeric DID - confirmed stable across many reconnects via
+direct packet capture (did=1103810008018, mqtt_usr=d377015e51d1bcbf).
+
+MqttTopicBridge already has a `fixed_device_did`/`fixed_device_mqtt_usr`
+constructor path meant for exactly this (pin a single device instead of
+relying on dynamic DUID<->DID learning via `runtime_credentials.devices()`
+or a `web_api_inventory.json` device list) - but server.py never actually
+passes these through from config, and nothing in our deployment populates
+the dynamic-learning sources either (received_devices stayed empty, and
+`web_api_inventory.json` - note the _full_snapshot variant doesn't count -
+was never created). Without this, the bridge has no route between the
+app's rr/m/i requests and this device's rr/d/* topics, so every app-side
+RPC (get_status, get_map_v1, ...) is silently dropped - which matches
+the zero rpc_response-matching-rpc_request result observed in the logs,
+even though the device's own spontaneous rr/d/i telemetry (firmware
+version, consumable life) was never actually blocked by anything.
+
+--- a/src/roborock_local_server/config.py
++++ b/src/roborock_local_server/config.py
+@@ -36,6 +36,8 @@
+     port: int
+     mosquitto_binary: str
+     enable_topic_bridge: bool
++    fixed_device_did: str = ""
++    fixed_device_mqtt_usr: str = ""
+
+
+ @dataclass(frozen=True)
+@@ -320,6 +322,8 @@
+             port=_as_port(broker.get("port"), "broker.port", broker_port_default),
+             mosquitto_binary=str(broker.get("mosquitto_binary", "mosquitto")).strip() or "mosquitto",
+             enable_topic_bridge=_as_bool(broker.get("enable_topic_bridge"), True),
++            fixed_device_did=str(broker.get("fixed_device_did", "")).strip(),
++            fixed_device_mqtt_usr=str(broker.get("fixed_device_mqtt_usr", "")).strip(),
+         ),
+         storage=StorageConfig(
+             data_dir=str(storage.get("data_dir", "/data")).strip() or "/data",
+--- a/src/roborock_local_server/server.py
++++ b/src/roborock_local_server/server.py
+@@ -2046,6 +2046,8 @@
+                 host=self.config.broker.host,
+                 port=self.config.broker.port,
+                 logger=self.loggers["mqtt"],
++                fixed_device_did=self.config.broker.fixed_device_did,
++                fixed_device_mqtt_usr=self.config.broker.fixed_device_mqtt_usr,
+                 runtime_state=self.runtime_state,
+                 inventory_path=self.paths.inventory_path,
+                 request_observer=self.schedule_sync.observe_request,

@@ -1,0 +1,37 @@
+diff --git a/src/roborock_local_server/bundled_backend/mqtt_tls_proxy_server/server.py b/src/roborock_local_server/bundled_backend/mqtt_tls_proxy_server/server.py
+index e4979092..bdb12202 100644
+--- a/src/roborock_local_server/bundled_backend/mqtt_tls_proxy_server/server.py
++++ b/src/roborock_local_server/bundled_backend/mqtt_tls_proxy_server/server.py
+@@ -105,6 +105,10 @@ def _close_conn_endpoints(self, conn_id: str) -> None:
+         if endpoints is None:
+             return
+         for endpoint in endpoints:
++            try:
++                endpoint.shutdown(socket.SHUT_RDWR)
++            except (OSError, ValueError, AttributeError):
++                pass
+             try:
+                 endpoint.close()
+             except OSError:
+@@ -724,6 +728,10 @@ def _relay(self, src: socket.socket, dst: socket.socket, conn_id: str, direction
+             pass
+         finally:
+             for endpoint in (src, dst):
++                try:
++                    endpoint.shutdown(socket.SHUT_RDWR)
++                except (OSError, ValueError, AttributeError):
++                    pass
+                 try:
+                     endpoint.close()
+                 except OSError:
+@@ -807,6 +815,10 @@ def _handle_client(self, tls_conn: socket.socket | ssl.SSLSocket, addr: tuple[st
+                 for endpoint in (tls_conn, backend):
+                     if endpoint is None:
+                         continue
++                    try:
++                        endpoint.shutdown(socket.SHUT_RDWR)
++                    except (OSError, ValueError, AttributeError):
++                        pass
+                     try:
+                         endpoint.close()
+                     except OSError:
