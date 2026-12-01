@@ -5,6 +5,7 @@ keys:
   - &dell age1fa7px4pdcuat3r62dlkxwt5y2ge659sk39fyaxpqxmdtfyzmvgmq9as0gm
   - &xps age1jsef35sd02lahpyhy8pj4h4g5y895jmefpjc6yrkcw5vwzukeavqd63nz9
   - &okeanos age1t6nrlhnxg52ef7pux47flzcqq8uvegmmnzq72dxe3qmd42vzju6qfp37ap
+  - &mikro age173z6755z8xlhap8us4z0kfc8v6fselywac5cw2f6x94c3eza3evslkr5nl
 creation_rules:
   - path_regex: secrets/ntoulapa/secrets.yaml
     key_groups:
@@ -35,3 +36,10 @@ creation_rules:
       - *dell
       - *xps
       - *okeanos
+  - path_regex: secrets/mikro/secrets.yaml
+    key_groups:
+    - age:
+      - *desktop
+      - *dell
+      - *xps
+      - *mikro

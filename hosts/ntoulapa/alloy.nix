@@ -49,6 +49,10 @@
       }
     '';
   };
+  # "instance" isn't usable on the mikro target below - prometheus.relabel.
+  # global_labels unconditionally overwrites it to this host's own hostname
+  # for every series it forwards (correct for every other target here, which
+  # really do run on ntoulapa; not correct for mikro's). Hence "host" instead.
   environment.etc."alloy/misc.alloy" = {
     text = ''
       prometheus.scrape "misc_exporters" {
@@ -58,6 +62,7 @@
           {"__address__" = "127.0.0.1:9633", "exporter" = "smartctl"},
           {"__address__" = "127.0.0.1:9753", "exporter" = "restic"},
           {"__address__" = "127.0.0.1:9992", "exporter" = "zigbee2mqtt"},
+          {"__address__" = "192.168.5.6:9100", "exporter" = "node", "host" = "mikro"},
         ]
         forward_to      = [prometheus.relabel.global_labels.receiver]
         scrape_interval = "10s"

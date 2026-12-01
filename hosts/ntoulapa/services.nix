@@ -161,6 +161,30 @@ in
               };
             };
           }
+          {
+            # Admin/app access to roborock-local-server's :555 on the VM
+            # ("mikro"), for remote use over the wg0 VPN. Completely
+            # separate from api-rb.lgian.com (the vacuum's own direct-TLS
+            # endpoint on the VM) - nginx fronting the vacuum's own
+            # connection was already tried and broke its TLS handshake;
+            # this only proxies human/app access to the same backend port,
+            # never the vacuum's own traffic. Backed by a remote host's IP,
+            # not a local port, so it can't go through mkVhost/deployedSvcs.
+            "roborock" = {
+              serverName = "roborock.lgian.com";
+              forceSSL = true;
+              enableACME = false;
+              useACMEHost = "lgian.com";
+              locations."/" = {
+                proxyPass = "https://192.168.5.6:555";
+                proxyWebsockets = true;
+                recommendedProxySettings = true;
+                extraConfig = ''
+                  ${configToString defaultExtraConfig}
+                '';
+              };
+            };
+          }
         ]
       );
     };

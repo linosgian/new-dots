@@ -107,6 +107,9 @@
           "cine" = {
             hostname = "192.168.5.3";
           };
+          "mikro" = {
+            hostname = "192.168.5.6";
+          };
           "okeanos" = {
             hostname = "snf-76883.ok-kno.grnetcloud.net";
           };

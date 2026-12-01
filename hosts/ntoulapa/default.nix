@@ -23,6 +23,8 @@
     ./alloy.nix
     ./containers.nix
     ./cura.nix
+    ./microvms.nix
+    ./roborock-cert.nix
   ];
 
   boot.zfs.forceImportRoot = false;
@@ -78,6 +80,9 @@
     secrets.audiobookshelf_nostos_api_token = {
       owner = "nostos";
     };
+    secrets.actalis_eab_kid = { };
+    secrets.actalis_eab_hmac = { };
+    secrets.roborock_cert_sync_ssh_key = { };
   };
 
   sops.templates."alertmanager-ntfy".content = ''
