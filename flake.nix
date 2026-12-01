@@ -1,6 +1,11 @@
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    # -small instead of nixos-26.05: lighter Hydra jobset, promotes security
+    # fixes (e.g. nginx HTTP/2 RCE, NixOS/nixpkgs#589970) faster than the
+    # full channel. Server hosts only: it doesn't build heavy packages like
+    # chromium, which workstations need.
+    nixpkgs-small.url = "github:nixos/nixpkgs/nixos-26.05-small";
     unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-master.url = "github:nixos/nixpkgs/master";
     hardware.url = "github:nixos/nixos-hardware/master";
@@ -12,10 +17,14 @@
     strovilos.url = "github:linosgian/strovilos";
     strovilos.flake = false;
     disko.url = "github:nix-community/disko";
-    disko.inputs.nixpkgs.follows = "nixpkgs";
+    disko.inputs.nixpkgs.follows = "nixpkgs-small";
     nixvirt = {
       url = "https://flakehub.com/f/AshleyYakeley/NixVirt/*.tar.gz";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-small";
+    };
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs-small";
     };
 
   };
@@ -23,11 +32,13 @@
     {
       self,
       nixpkgs,
+      nixpkgs-small,
       hardware,
       home-manager,
       openwrt-imagebuilder,
       disko,
       nixvirt,
+      microvm,
       unstable,
       nixpkgs-master,
       sops-nix,
@@ -48,7 +59,7 @@
     rec {
       formatter.x86_64-linux = nixpkgs.legacyPackages.${system}.nixfmt-tree;
       nixosConfigurations = {
-        okeanos = nixpkgs.lib.nixosSystem {
+        okeanos = nixpkgs-small.lib.nixosSystem {
           inherit system;
           specialArgs = { inherit self unstablePkgs; };
           modules = [
@@ -74,14 +85,14 @@
           ];
           specialArgs = { inherit self masterPkgs; };
         };
-        cine = nixpkgs.lib.nixosSystem {
+        cine = nixpkgs-small.lib.nixosSystem {
           specialArgs = { inherit self unstablePkgs; };
           inherit system;
           modules = [
             ./hosts/cine
           ];
         };
-        sfiri = nixpkgs.lib.nixosSystem {
+        sfiri = nixpkgs-small.lib.nixosSystem {
           system = "aarch64-linux";
 
           specialArgs = { inherit self unstablePkgs; };
@@ -96,7 +107,7 @@
             }
           ];
         };
-        ntoulapa = nixpkgs.lib.nixosSystem {
+        ntoulapa = nixpkgs-small.lib.nixosSystem {
           inherit system;
           specialArgs = {
             inherit
@@ -104,6 +115,7 @@
               unstable
               unstablePkgs
               nixvirt
+              microvm
               ;
           };
           modules = [
@@ -111,6 +123,15 @@
             ./hosts/ntoulapa
             sops-nix.nixosModules.sops
             nixvirt.nixosModules.default
+          ];
+        };
+        mikro = nixpkgs-small.lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit self unstablePkgs; };
+          modules = [
+            ./hosts/mikro
+            sops-nix.nixosModules.sops
+            microvm.nixosModules.microvm
           ];
         };
       };
