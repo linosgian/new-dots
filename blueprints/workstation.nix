@@ -41,6 +41,7 @@
     nix-index
     nix-direnv
     nix-diff
+    nh
     nix-tree
     dive
     virt-manager
@@ -97,9 +98,10 @@
               ];
               actions = {
                 update-props = {
+                  # Connect directly in A2DP (high quality); WirePlumber's
+                  # built-in autoswitch-to-headset-profile handles switching
+                  # to hfp/hsp (and back) when a mic stream is actually needed.
                   bluez5.auto-connect = [
-                    "hfp_hf"
-                    "hsp_hs"
                     "a2dp_sink"
                   ];
                   device.profile.switch-on-connect = true;
