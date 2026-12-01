@@ -2459,10 +2459,11 @@
 
         function filterByMovie(movieTitle) {
             currentMovieFilter = movieTitle;
+            currentMovieSlug = null;
             currentCinemaFilter = null;
             currentScreeningTime = null;
-            updateURL();
             updateFilterUI();
+            updateURL();
             renderSchedule(allScheduleData);
             
             // Scroll to top immediately after filter is applied
@@ -2473,10 +2474,11 @@
 
         function selectScreening(cinemaName, time, movieTitle) {
             currentMovieFilter = movieTitle;
+            currentMovieSlug = null;
             currentCinemaFilter = cinemaName;
             currentScreeningTime = time;
-            updateURL();
             updateFilterUI();
+            updateURL();
             renderSchedule(allScheduleData);
             setTimeout(() => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
