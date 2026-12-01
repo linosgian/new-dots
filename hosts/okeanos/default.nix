@@ -75,6 +75,7 @@ in
     DO_AUTH_TOKEN=${config.sops.placeholder.digitalocean_api_token}
     DO_PROPAGATION_TIMEOUT=600
     DO_POLLING_INTERVAL=60
+    DO_SEQUENCE_INTERVAL=60
   '';
 
   services.tailscale = {
