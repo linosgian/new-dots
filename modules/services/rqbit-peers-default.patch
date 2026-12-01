@@ -1,0 +1,20 @@
+Tolerate tracker responses that omit the IPv4 `peers` key.
+
+Some private trackers (e.g. TorrentLeech) return their peer list only under
+the BEP-7 `peers6` key and omit `peers` entirely. Upstream parses `peers6`
+but still marks `peers` as required, so such a response fails to deserialize
+with "missing field `peers`" and the torrent gets zero peers forever. Marking
+`peers` `#[serde(default)]` (as `peers6` already is) lets the response parse
+and the `peers6` entries flow through. Not yet reported/fixed upstream.
+
+--- a/crates/tracker_comms/src/tracker_comms_http.rs
++++ b/crates/tracker_comms/src/tracker_comms_http.rs
+@@ -149,7 +149,7 @@
+     #[allow(dead_code)]
+     #[serde(default)]
+     pub incomplete: u64,
+-    #[serde(borrow)]
++    #[serde(default, borrow)]
+     pub peers: Peers<'a, SocketAddrV4>,
+     #[serde(default, borrow)]
+     pub peers6: Peers<'a, SocketAddrV6>,

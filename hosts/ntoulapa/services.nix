@@ -81,6 +81,10 @@ in
       };
       transmission = {
         port = 9009;
+        host = "torrents-old";
+      };
+      rqbit = {
+        port = 9013;
         host = "torrents";
       };
       ntfy-sh = {
@@ -131,6 +135,7 @@ in
     ../../modules/services/sonarr.nix
     ../../modules/services/radarr.nix
     ../../modules/services/transmission.nix
+    ../../modules/services/rqbit.nix
     ../../modules/services/ntfy-sh.nix
     ../../modules/services/jellyfin.nix
     ../../modules/services/immich.nix
