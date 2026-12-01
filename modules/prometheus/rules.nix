@@ -42,11 +42,11 @@ in
             {
               alert = "ToasterOnTooLong";
               expr = ''mqtt_state{topic="zigbee2mqtt_tostiera"} == 1'';
-              for = "5m";
+              for = "40m";
               labels.severity = "warning";
               annotations = {
-                summary = "Tostiera has been on for over 5 minutes";
-                description = "The toaster (tostiera) plug has reported ON for more than 5 minutes. Check it hasn't been left on.";
+                summary = "Tostiera has been on for over 40 minutes";
+                description = "The toaster (tostiera) plug has reported ON for more than 40 minutes. Check it hasn't been left on.";
               };
             }
           ];
